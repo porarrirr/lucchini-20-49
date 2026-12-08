@@ -19,6 +19,7 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| 指数を達成する任意の商生成対は指数を保つ持ち上げを持つ (`arbitrary-quotient-pair-lift`) [#2](https://github.com/porarrirr/lucchini-20-49/issues/2) | 反証済み | [位数16の反例](research/failures/arbitrary-quotient-pair-lift.md) | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
