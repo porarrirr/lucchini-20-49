@@ -1,0 +1,7 @@
+# Unrestricted wreath induction of a local Sylow witness extension fails
+
+Refs #3, #1, graph node target. Exact claim rejected: if a finite 2-group extension E -> P (P a Sylow 2-subgroup of Q=(F4^2)^2 semidirect SL2(4)) has maximal 2-power witnesses only above the full-rank base elements, its unrestricted induced wreath pullback to Q satisfies the same condition.
+
+Assume E has exponent 2^a and a witness over a full-rank base element (order 2 in Q). Its kernel has exponent 2^(a-1): the square of this witness achieves that order, and the identity image is forbidden. In the standard induced extension with kernel K^(Q/P), all lifts of W have trivial permutation component, thus order at most 2^a. But an involution of SL2(4) moves a coset of P since the core of P is W. On a 2-cycle the product of quotient labels is 1. The two kernel coordinates can be independently varied so the lifted cycle product has order 2^(a-1). This yields a lift of order at least 2^a outside W. If the global exponent is larger, a maximal witness is also outside W. Thus in either case the witness condition fails. This is conditional on the existence of the stipulated local extension; no existence claim for it is made. Correlated kernel constructions and subquotients remain possible.
+
+Full proof and exact global alternative: ../strategies/sl2-4-universal-extension.md. Python quotient checks in Lucchini/Research/crown_universal_check.py. No GAP search, no Lean verification. This does not refute 20.49.
