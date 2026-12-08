@@ -60,7 +60,7 @@ for(let x=0;x<15360;x++){
 ok(badClasses[2]===6&&badClasses[4]===15,"bad class counts");
 ok(badElements[2]+badElements[4]+1===3916,"bad element count including identity");
 ok(Object.keys(counts).join(",")==="1,2,3,4,5"&&counts[2]-badElements[2]===180,"order profile");
-return {n:15360, gens, mul, inv, rel, bad, summary:{gens,basis:bw.map(word),relators:rel.length,counts,badClasses,badElements}};
+return {n:15360, gens, mul, inv, rel, bad, linearCodes:H.map(([a,b,c,d])=>a+4*b+16*c+64*d), summary:{gens,basis:bw.map(word),relators:rel.length,counts,badClasses,badElements}};
 }
 if (typeof module !== "undefined") {
   module.exports = {buildQ};
