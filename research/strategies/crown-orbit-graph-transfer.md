@@ -47,3 +47,5 @@ No full lattice decision claimed. The global run took 37.99s for the first three
     python3 scripts/verify.py
 
 The group code uses explicit F4 multiplication, SL2 matrices, and BFS, not the GAP small-groups library. No group-library coverage is claimed. Repository checks remain not run: no Lean/Lake/GAP, git DNS unavailable. These are executable candidates, not a certified proof of the conjecture.
+
+Additional interrupted dual-run checkpoints: global qindex 3 (fourth cyclic element in ordering) increased the even rank to 30244, unit rank 15349, with target still surviving (146.43s). Full Sylow qindex 180 had unit rank 5701, even rank 6133; S3 qindex 166 had unit rank 6027, even rank 6139. These are ranks of a subset of rows selected by the separating character, not the ranks of all relations through that qindex. All three computations were stopped without a full certificate. The direct-prefix and dual-prefix results are deliberately distinguished.
