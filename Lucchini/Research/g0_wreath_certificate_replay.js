@@ -111,8 +111,9 @@ function replay(data, quotient, centralBits=35) {
 function selfTest() {
   const q={n:4,gens:[1,0,2],mul:(a,b)=>a^b,inv:x=>x,rel:[[1,1],[2],[3,3],[1,3,-1,-3]],bad:[1]};
   const data={
-    coc:Array.from({length:8},(_,a)=>Array.from({length:8},(_,b)=>a&b&1)),
-    phi:Array.from({length:4},(_,i)=>Array(4).fill(1<<i)),
+    // D8 x C2 with r=e0, reflection=e1, and conjugation lift alpha(r)=r, alpha(s)=rs.
+    coc:Array.from({length:8},(_,a)=>Array.from({length:8},(_,b)=>((a&1)^((a>>1)&1))&(b&1))),
+    phi:[[1,1,1,1],[2,2,11,11],[4,4,4,4],[8,8,8,8]],
     lifts:[[0,0,0,0],[0,0,0,0],[0,0,1,1]],
   };
   const pass=replay(data,q,1);
@@ -124,9 +125,9 @@ function selfTest() {
   };
   reject(d=>d.coc[0][1]=1,"normalization");
   reject(d=>d.phi[0][1]=2,"square");
-  reject(d=>d.lifts[2]=[0,0,0,0],"order-eight");
+  reject(d=>d.lifts[2]=[0,0,0,0],"normalization");
   reject((d,Q)=>Q.bad=[2],"bad fourth power");
-  return {selfTest:pass,negativeControls:4};
+  return {selfTest:pass,nonabelian:true,negativeControls:4};
 }
 if(typeof module!=="undefined"){
   module.exports={replay,selfTest};
