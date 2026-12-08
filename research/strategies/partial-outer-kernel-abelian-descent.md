@@ -55,7 +55,35 @@ Independently of the abelian computation, assume pi(x) is in W for a maximal p-e
 
 In particular the p-part of exp Z(K) must be at least m: if it divided m/p, this power would be trivial, contradicting x^m !=1. The identity fiber is forbidden, so E_p(K)<=m; hence E_p(Z(K))=E_p(K)=m is necessary. For p=2, a=3 this independently excludes a nonfaithful outer action whenever Z(K) has 2-exponent <=2 (e.g. extraspecial 2-kernels), even without any global lattice calculation. It also shows every top witness power above W belongs to the top p-power subgroup of Z(K)_p. The additional hypothesis that maximal witnesses are over W is essential here; the descent lemma does not need it.
 
-## 4. Verification and handoff
+## 4. Direct characteristic-two exclusion using two involutions
+
+There is a stronger conclusion for selective 2-power obstructions, independent of the abelian lattice computations. Suppose Q=(U direct sum W0) semidirect H with U nonzero and W0 an elementary abelian 2-group. Assume W0 is spanned over F2 by the fixed spaces of nonidentity involutions of H. Assume all 2-elements of G above U, above W0, and above 2-elements of Q with nonidentity H component have order at most m=2^(a-1), where a>=2. Suppose some 2-element above W has order 2^a=E_2(G). Then U cannot be contained in ker(theta).
+
+Indeed the hypotheses imply E_2(pi^-1(B))<=m for B=W0 semidirect H. If theta kills U, apply Section 1 to obtain G'=C semidirect B with central kernel A=Z(K)_2 inside C; all the same forbidden fibers still have m-th powers one. For v in W0, beta_v acts trivially on C/A=U because W is abelian, so for d in C define
+
+    delta_v(d)=beta_v(d)d^-1 in A.
+
+This is central in C. Take a nonidentity involution h in H and a vector v fixed by h. Both h and vh are involutions in B, and both have nonidentity H component. For every c in C, the elements (c,h) and (c,vh) in G' are 2-elements (the group C semidirect <h> or <vh> is a 2-group). They have m-th powers one. The two-element norm formula gives
+
+    1=(c beta_h(c))^(m/2),
+    1=(c beta_v beta_h(c))^(m/2)
+      =(c beta_h(c))^(m/2) delta_v(beta_h(c))^(m/2).
+
+The last equality uses only centrality of A in C, not commutativity of C. Hence delta_v(d)^(m/2)=1 for all d, since beta_h is bijective. This holds for every v fixed by some nonidentity involution. It is closed under addition in W0: the cocycle identity
+
+    delta_(v+w)(d)=beta_v(delta_w(d)) delta_v(d)
+
+has both factors in the abelian group A, invariant under beta_v. Thus it holds for all v in W0 by the spanning hypothesis. Finally every lift of W in G' has the form (c,v), with v^2=1, so
+
+    (c,v)^m=(c beta_v(c))^(m/2)=c^m delta_v(c)^(m/2)=1.
+
+Here c^m=1 because c lies over U. This contradicts the maximal witness preserved by Section 1. QED.
+
+For W=V^t and W0 a nonzero H-invariant direct sum of copies of a nonzero irreducible F2 H-module V, the spanning hypothesis follows as soon as H has an involution: in characteristic two (h-1)^2=0, so its fixed space in V is nonzero, and the spans of its H-conjugates form a nonzero invariant subspace, hence all V. Apply this to each summand. In particular for every SL2(2^f), f>=2, on the natural module, all the hypotheses of this argument hold in the two-copy selective problem of #18/#20/#56/#57, with U and W0 the two summands. If theta is noninjective on W, choose U in its kernel. Thus **every selective extension of these crowns, with arbitrary finite kernel, must have Q embedded in Out(K)**, with no appeal to the abelian exclusion, no restriction on the field degree, and no assumption on K's nilpotence class. More generally it applies to any characteristic-two local obstruction whose maximal witnesses are all over W and where a proper one-copy complement exists; the strict local inequalities supply the other forbidden fibers. This does not exclude faithful outer actions, or establish that all globally exponent-minimal counterexamples are in the selective regime.
+
+The two-involution comparison is a useful alternative to the abelian computation in the nonfaithful branch. It also shows why the H-component conditions matter: comparison with h alone, without vh, does not force the central correction to have small order. The companion check includes a nonabelian C in which this correction has order four and the vh test detects it.
+
+## 5. Verification and handoff
 
 The companion exact arithmetic check tests the semidirect power comparison fiber by fiber in explicitly constructed groups; it is not a search for 20.49 counterexamples or an enumeration of local obstructions. The examples do not satisfy the full local condition (L). See the companion source and execution report in the PR.
 
