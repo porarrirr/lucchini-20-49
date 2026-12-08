@@ -19,6 +19,9 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| ASL₂(4) 型冠商のアーベル2群核を単一の mod 4 判定に帰着 (`asl2-relative-mod4`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 数学的証明候補 | research/strategies/relative-crown-mod4.md | — |
+| Sylow 2 部分群の禁止冪条件だけによるアーベル核の排除 (`asl2-sylow-abelian-kernel-exclusion`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 反証済み | research/failures/relative-crown-local-obstruction.md | — |
+| ASL₂(4) 型全冠商の good 第4冪の関係加群所属判定 (`asl2-relative-global-membership`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 未解決 | — | `asl2-relative-mod4` (予定) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
