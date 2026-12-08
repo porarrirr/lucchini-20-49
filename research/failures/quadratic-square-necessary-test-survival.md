@@ -14,7 +14,7 @@ The generated binary echelon text file had SHA256 051a422b6f1e99a389476c641d7c80
 
 ## Incomplete augmented computation
 
-The direct word evaluation and augmented elimination avoid the unknown central cocycle by retaining original Schreier parity coordinates. Two modes are provided. The subset mode closes only binary-independent raw rows; the exact mode closes every augmented-independent raw row and then imposes constant/single/pair words. Both were run on the full Q and were still processing relation rows; neither result may be used to assert existence of an extension. Intermediate ranks are recorded in the PR, not a full decision. No global central membership certificate yet.
+The direct word evaluation and augmented elimination avoid the unknown central cocycle by retaining original Schreier parity coordinates. Two modes are provided. The subset mode closes only binary-independent raw rows; the exact mode closes every augmented-independent raw row and then imposes constant/single/pair words. Both were run on the full Q. The subset mode reached full binary rank 30548 by the ninth order-four representative q=289, with central rank 14392 after 161088 rows and a surviving target. The exact mode was still closing its first representative; neither result may be used to assert existence of an extension. Intermediate ranks are recorded in the PR, not a full decision. Parallel PR #93 independently found a restricted-set survivor (181-dimensional parity quotient and central rank 8555); our 173-dimensional quotient and larger row set complement that work. No global central membership certificate yet.
 
 ## Reproduction
 
