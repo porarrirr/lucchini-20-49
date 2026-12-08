@@ -4,14 +4,15 @@
 
 Kourovka Notebook 20.49 の問いは、任意の有限群に、その群と同じ指数を持つ2生成部分群が存在するかどうかです。[研究の親Issue](https://github.com/porarrirr/lucchini-20-49/issues/1)
 
-[Lucchini/Target.lean](Lucchini/Target.lean) は [Formal Conjectures の固定リビジョン](https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Kourovka/20_49.lean) の主定理文をそのまま収録しています。名前空間と名前を保ち、証明ボディが必要にならないよう `Prop` として定義しています。Lean と Mathlib は同じ上流リビジョンに合わせています。
+[Lucchini/Target.lean](Lucchini/Target.lean) は [Formal Conjectures の固定リビジョン](https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Kourovka/20_49.lean) の主定理文をそのまま収録しています。名前空間と名前を保ち、証明ボディが必要にならないよう `Prop` として定義しています。
 
 ## ビルドと検証
 
-[Elan](https://lean-lang.org/install/) と Python 3.9 以降を用意して、リポジトリのルートで実行します。
+[Elan](https://lean-lang.org/install/) と Python 3.9 以降を用意して、リポジトリのルートで実行します。ローカルと CI は、`lean-toolchain` に指定した Lean v4.36.0 と、`lake-manifest.json` に固定した Mathlib v4.36.0 を使用します。
 
 ```sh
 lake exe cache get
+python3 -m unittest discover -s tests
 python3 scripts/verify.py
 ```
 

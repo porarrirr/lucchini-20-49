@@ -31,11 +31,13 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: git diff --exit-code "$BASE" HEAD -- Lucchini/Target.lean
-      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
           auto-config: false
           use-github-cache: false
           use-mathlib-cache: true
+      - name: Show Lean toolchain version
+        run: lean --version
       - run: python3 -m unittest discover -s tests
       - run: python3 scripts/verify.py --report .lake/imports.json
       - name: Publish PR import counts
