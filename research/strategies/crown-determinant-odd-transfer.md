@@ -48,3 +48,18 @@ Local controls: the full Sylow 2 subgroup (order 1024) has a surviving determina
 This is a paper proof candidate plus finite certificate; independent mathematical review and Lean verification are still required. The conclusion is only the exclusion of the stated class of extensions. Nonabelian kernel extensions, other crowns and the original conjecture remain open. In particular an order-8 witness may have its fourth power in the commutator subgroup of a nonabelian kernel and disappear upon abelianization; no extension to that case is asserted. The same exclusion applies by restriction when a larger saturated characteristic-two crown contains this exact SL2(4) subcrown with the specified witness, and all other hypotheses are preserved.
 
 No graph/Target/Result/active_route change: exploration only. Lean/Lake/Elan/GAP unavailable in this runtime; git clone failed DNS resolution; repository build/test/verifier not run. Python 3.13.5 exact finite arithmetic, and independent direct binary elimination (see checker). First mathematical goal: determine whether in a remaining nonabelian 2-kernel the maximal witness can survive the abelianization (then apply this exclusion), or construct/obstruct a genuinely nonabelian extension with witness in its commutator layer. Next commands on configured checkout: run the supplied checker, then lake exe cache get, python3 -m unittest discover -s tests, python3 scripts/verify.py. Do not mark formal or merge before independent review.
+
+## 5. Certificate details and overlap with concurrent work
+
+Independent direct elimination used the 20 selected order-four cyclic subgroups, each giving 7681 rows, represented in 97 uint64 words. Contradiction appeared at zero-based original row 145945, variable rank 6091. A C++ binary echelon implementation extracted a support of 3049 original equations. Independent Python reconstruction and XOR (no elimination) returned precisely 1, encoding 0=1. SHA256 of the little-endian support bitset: `82bc419940f79881ff3e48d81451f3b7d639edf2def39d3ad89cc4b4eb427aa4`. The local affine solver independently evaluated every transfer constraint; local characters are embedded in the checker.
+
+Reproduction from the consolidated checker:
+```sh
+python3 Lucchini/Research/crown_determinant_transfer_certificate.py --mode global
+python3 Lucchini/Research/crown_determinant_transfer_certificate.py --mode one
+python3 Lucchini/Research/crown_determinant_transfer_certificate.py --mode full
+python3 Lucchini/Research/crown_determinant_transfer_certificate.py --mode s3full
+```
+The original Python/C++ computation and separate reconstruction of the original 3049 rows passed. Due to unavailable git access in the execution runtime, the consolidated submitted file itself has not been executed from a checkout; run the four commands above as the first independent reproducibility check.
+
+During this task, concurrent draft PR #79 also independently excluded the fixed ASL crown abelian-kernel case using an odd-index cyclic-orbit transfer certificate (6145 rank, 8853 terms in its distinct representation), and derived further next-kernel exclusions. No priority or uniquely new abelian exclusion is claimed. This submission supplies a separately obtained affine binary inconsistency certificate, explicit local controls, and a central determinant normalization argument. Current parallel work has advanced to nonabelian kernel and center-cohomology constraints (e.g. #96, #99, #102, #105); the relevant shared remaining goals should be coordinated in #3.
