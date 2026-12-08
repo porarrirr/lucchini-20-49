@@ -97,16 +97,16 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
   const frame4=frame.map(w=>{need(Array.isArray(w)&&w.every(x=>Number.isInteger(x)&&x!==0&&Math.abs(x)<=3),"word alphabet");need(bad(q[endpoint(0,w)]),"genuine forbidden word");return pow(w,4)});
   // Rank of original parities by an independent packed uint32 Gaussian elimination.
   if(phase==="all"||phase==="rank"){
-    const piv=new Array(n), size=Math.ceil(n/32);let rank=0;
+    const piv=new Array(n), size=Math.ceil(n/32);let rank=0,steps=0;
     for(let w of frame4){
       let row=new Uint32Array(size), pos=0;
       for(let a of w){let j=Math.abs(a)-1,k;if(a>0){k=3*pos+j;pos=right[k]}else{pos=left[3*pos+j];k=3*pos+j}let i=chord[k];if(i>=0)set(row,i)}
       need(pos===0,"frame closed");
       let added=false;
-      for(let k=size-1;k>=0&&!added;k--)while(row[k]){let j=32*k+31-Math.clz32(row[k]), p=piv[j];if(!p){piv[j]=row.slice(0,k+1);rank++;added=true;break}for(let i=0;i<=k;i++)row[i]^=p[i]} // stop outer scan after a new pivot
-      need(added,"dependent frame");
+      for(let k=size-1;k>=0&&!added;k--)while(row[k]){let j=32*k+31-Math.clz32(row[k]), p=piv[j];if(!p){let data=row.slice(0,k+1), nz=[];for(let i=0;i<=k;i++)if(data[i])nz.push(i);piv[j]={data,nz:nz.length*3<k?Int32Array.from(nz):null};rank++;added=true;break}steps++;if(p.nz){for(let i of p.nz)row[i]^=p.data[i]}else{let i=0,a=p.data;for(;i+7<=k;i+=8){row[i]^=a[i];row[i+1]^=a[i+1];row[i+2]^=a[i+2];row[i+3]^=a[i+3];row[i+4]^=a[i+4];row[i+5]^=a[i+5];row[i+6]^=a[i+6];row[i+7]^=a[i+7]}for(;i<=k;i++)row[i]^=a[i]}} // stop outer scan after a new pivot
+      need(added,"dependent frame");if(rank%5000===0)log("rank "+rank+" elimination steps "+steps);
     }
-    need(rank===n-d,"frame rank");log("frame rank PASS "+rank);
+    need(rank===n-d,"frame rank");log("frame rank PASS "+rank+" elimination steps "+steps);
     if(phase==="rank")return {rank}
   }
   const bytesBig=a=>{let s="";for(let i=a.length-1;i>=0;i--)s+=a[i].toString(16).padStart(2,"0");return BigInt("0x"+(s||"0"))};
