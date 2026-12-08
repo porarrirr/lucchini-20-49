@@ -63,14 +63,18 @@ const C=(function coreModule(){
     }
     return {chosen,translated,signature,frameCheck,distinctParities:pUnique.length};
   }
-  function orbit(G,K,frameText,progress=()=>{}){
-    const H=prepare(G,K,frameText),seen=new Set([0]),queue=[0],piv=new Map(),starts=[];
-    let checked=0,frameChecks=0;
-    // Explicitly establish P-equivariance for all three marked generators.
-    // The signature check compares every original generator to the section.
-    for(const g of G.gen)H.signature(H.translated(g));
-    for(const h of queue){
-      const images=H.translated(h);let s=H.signature(images);checked++;
+  // Internal checkpointing is for splitting a trusted execution only.
+  // The CLI below always starts from scratch; an arbitrary checkpoint
+  // is not evidence that its earlier tests were performed.
+  function orbitChunk(G,K,frameText,state=null,limit=Infinity,progress=()=>{}){
+    const H=prepare(G,K,frameText),queue=state?state.queue.slice():[0],
+      seen=new Set(queue),piv=new Map(state?state.piv.map(([i,s])=>[i,BigInt("0x"+s)]):[]),
+      starts=state?state.starts.slice():[];
+    let checked=state?state.checked:0,frameChecks=state?state.frameChecks:0;
+    if(!state)for(const g of G.gen)H.signature(H.translated(g));
+    const stop=checked+limit;
+    for(;checked<queue.length&&checked<stop;){
+      const h=queue[checked],images=H.translated(h);let s=H.signature(images);checked++;
       while(s){const i=bitlen(s)-1;if(piv.has(i))s^=piv.get(i);else{
         piv.set(i,s);starts.push(h);
         frameChecks+=H.frameCheck(images);
@@ -80,7 +84,12 @@ const C=(function coreModule(){
       if(checked%10===0)progress({checked,rank:starts.length,pending:queue.length-checked,frameChecks});
     }
     ok(starts.length>0&&starts[0]===0,"root character missing");
-    return {starts,chosen:H.chosen,checked,frameChecks,distinctParities:H.distinctParities};
+    const O={starts,chosen:H.chosen,checked,frameChecks,distinctParities:H.distinctParities,complete:checked===queue.length};
+    if(!O.complete)O.state={queue,piv:[...piv].map(([i,s])=>[i,s.toString(16)]),starts,checked,frameChecks};
+    return O;
+  }
+  function orbit(G,K,frameText,progress=()=>{}){
+    return orbitChunk(G,K,frameText,null,Infinity,progress);
   }
   function reps(G){
     const inv=G.gen.map(g=>{for(let h=0;h<G.N;h++)if(G.mul(g,h)===0)return h;throw Error("inverse")});
@@ -95,14 +104,15 @@ const C=(function coreModule(){
     return out;
   }
   function order(G,q){let v=q,k=1;while(v){v=G.mul(v,q);k++;ok(k<=4,"bad order")}return k}
-  function checkReps(G,K,O,progress=()=>{},limit=Infinity){
+  function checkReps(G,K,O,progress=()=>{},limit=Infinity,offset=0){
+    ok(O.complete,"incomplete orbit");
     const chosen=O.chosen.map(j=>G.basis[j]),d=K.d,W=Math.ceil(d/32),repsQ=reps(G).filter(q=>q!==0);
     let singles=0,pairs=0,literalPairs=0,completed=0;
     const val=(word,start)=>K.evaluate(G.trace(word,start).out);
     const zero=a=>a[0]===0n&&a[1]===0;
     const parity32=x=>{x^=x>>>16;x^=x>>>8;x^=x>>>4;return (0x6996>>>(x&15))&1};
     const write=(arr,off,v)=>{for(let i=0;i<W;i++){arr[off+i]=Number(v&0xffffffffn);v>>=32n}};
-    for(const q of repsQ){
+    for(const q of repsQ.slice(offset)){
       if(completed>=limit)break;
       const k=order(G,q),t=G.paths[q],L=k===2?W:3*W;
       for(const h of O.starts){
@@ -137,9 +147,9 @@ const C=(function coreModule(){
       }
       completed++;progress({q,k,completed,total:repsQ.length,singles,pairs,literalPairs});
     }
-    return {completed,total:repsQ.length,singles,pairs,literalPairs,complete:completed===repsQ.length};
+    return {offset,completed,total:repsQ.length,singles,pairs,literalPairs,complete:offset+completed===repsQ.length};
   }
-  return {orbit,checkReps,reps};
+  return {orbit,orbitChunk,checkReps,reps};
 })();
 if(require.main===module){
  const fs=require('fs'),zlib=require('zlib');
