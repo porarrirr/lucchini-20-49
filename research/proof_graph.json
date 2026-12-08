@@ -299,6 +299,33 @@
       "module": "Lucchini.Research.CrownShortPresentation",
       "depends_on": [],
       "linked": []
+    },
+    "g0-direction-fixing-coordinate": {
+      "title": "共通の中心方向を固定すれば余サイクル全体を固定する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0FixedDirection.fixes_table_of_direction",
+      "module": "Lucchini.Research.G0FixedDirection",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-direction-packed-coverage": {
+      "title": "4列のXOR証明から全座標の固定方向を得る",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0FixedDirection.exported_block_fixed",
+      "module": "Lucchini.Research.G0FixedDirection",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-coordinate-base-embedding": {
+      "title": "根で恒等な座標準同型を基底群への単射にする",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0FixedDirection.embedBase_injective",
+      "module": "Lucchini.Research.G0FixedDirection",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
