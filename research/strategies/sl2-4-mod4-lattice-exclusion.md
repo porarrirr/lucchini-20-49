@@ -48,11 +48,11 @@ A second calculation with three extra forbidden order-four classes (3866,8769,40
     norm 6209 662 1 target killed False
     KILLED norm closure 11073 773 3
 
-These are exact finite computations with two different initial relation sets, not exhaustive SmallGroups searches. Small random Z/4 membership instances (100 per dimension 1 through 5) were also checked against enumeration for the original two-plane elimination. The code combines the first calculation into one stdlib-only script. A KILLED result is a positive membership test in a subset of D_3, not a nonmembership inference from incomplete relations.
+These are exact finite computations with two different initial relation sets, not exhaustive SmallGroups searches. Small random Z/4 membership instances (100 per dimension 1 through 5) were also checked against enumeration for the original two-plane elimination. The code combines the first calculation into one stdlib-only script. A fresh standalone run also completed: `KILLED norm closure 11073 2119 2 target projection 36 even pivots {1: 10, 2: 36}` (84.45 s power stage, 35.35 s norm stage). The target projection 36 is exactly the second even pivot row. A KILLED result is a positive membership test in a subset of D_3, not a nonmembership inference from incomplete relations.
 
     python3 Lucchini/Research/crown_mod4_lattice.py
 
-No GAP coverage asserted. Lean/Lake/Elan/GAP not installed, git ls-remote failed to resolve github.com; repository tests and verifier not run. Independent verification of the compressed arithmetic and mathematical argument is required. Target, Result and active route unchanged.
+No GAP coverage asserted. Lean/Lake/Elan/GAP not installed, git ls-remote failed to resolve github.com; repository tests and verifier not run. Independent verification of the compressed arithmetic and mathematical argument is required. Target, Result and active route unchanged. Graph entry is an off-route candidate, not formal. STATUS was updated with the corresponding generated row; full generator was not run in a checkout (clone unavailable).
 
 First remaining mathematical obligation: decide whether a nonabelian kernel can sustain the selective maximal 2-power witness, now necessarily with its top power in the kernel commutator subgroup. For a=3, a class-two exponent-four kernel would have its witness in K^2 intersect [K,K], an elementary abelian central subgroup (commutators have exponent two by the class-two fourth-power identity); a natural next universal test uses the class-two quotient of R' rather than its abelianization. For general a, PR #18's restricted-Burnside finite criterion is available, but no scaling theorem analogous to the abelian case is established.
 
