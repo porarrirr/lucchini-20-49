@@ -56,6 +56,13 @@ def run(*command, env=None):
     subprocess.run(command, cwd=ROOT, check=True, env=env)
 
 
+def replay_modules(modules, env):
+    # Lean 4.36.0's prefix replay can crash when it replays several project
+    # modules in one process. Keep every source-validated module in the audit.
+    for module in modules:
+        run("lake", "env", "leanchecker", "--verbose", module, env=env)
+
+
 def project_modules(*, check_sources=True):
     modules = []
     if (ROOT / "Lucchini").is_symlink():
@@ -126,7 +133,7 @@ def main():
     run("lake", "build")
     replay_env = dict(os.environ)
     replay_env.setdefault("LEAN_NUM_THREADS", "2")
-    run("lake", "env", "leanchecker", "--verbose", "Lucchini", env=replay_env)
+    replay_modules(modules, replay_env)
 
     with tempfile.TemporaryDirectory() as directory:
         audit = Path(directory) / "Audit.lean"
