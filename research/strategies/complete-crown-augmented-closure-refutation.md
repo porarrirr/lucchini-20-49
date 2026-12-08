@@ -92,8 +92,13 @@ python3 scripts/verify.py
 # 2. Crown 2-generator obstruction
 python3 Lucchini/Research/crown_two_gen_obstruction.py
 
-# 3. Exact augmented binary closure (after generating binary basis from PR #96's crown_square_binary.cpp)
-g++ -O3 -march=native -fopenmp -std=c++17 Lucchini/Research/crown_square_augmented_exact.cpp -o /tmp/crown_square_augmented_exact
-/tmp/crown_square_augmented_exact --self-test
-/tmp/crown_square_augmented_exact /tmp/crown_square_binary_basis.txt
+# 3. Standalone binary basis generation, exact augmented closure, and quotient export
+g++ -O3 -march=native -fopenmp -std=c++17 Lucchini/Research/crown_square_augmented_exact.cpp -o ./crown_square_augmented_exact
+./crown_square_augmented_exact --self-test
+./crown_square_augmented_exact --gen-basis /tmp/crown_square_binary_basis.txt
+./crown_square_augmented_exact /tmp/crown_square_binary_basis.txt --save-quotient /tmp/quotient_621.bin
+
+# 4. Independent K_0 \wr Q counterexample G_0 verification (CHECK 1 - CHECK 6)
+g++ -O3 -march=native -std=c++17 Lucchini/Research/crown_counterexample_g0.cpp -o ./crown_counterexample_g0
+./crown_counterexample_g0 /tmp/crown_square_binary_basis.txt /tmp/quotient_621.bin
 ```

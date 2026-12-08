@@ -172,6 +172,103 @@ struct Gauss {
     }
 };
 
+// Standalone binary relation module basis generator (matches PR #96's deterministic format & SHA256).
+static vector<int> treePathEdges(int x, const vector<int> &parent, const vector<int> &pe) {
+    vector<int> p;
+    while (parent[x] != x) { p.push_back(pe[x]); x = parent[x]; }
+    return p;
+}
+static vector<int> cancelEdges(vector<int> a) {
+    sort(a.begin(), a.end());
+    vector<int> b;
+    for (int x : a) {
+        if (!b.empty() && b.back() == x) b.pop_back();
+        else b.push_back(x);
+    }
+    return b;
+}
+static void generate_binary_basis(const string &out_path) {
+    init_Q();
+    cerr << "generators " << gen[0] << " " << gen[1] << " " << gen[2] << "\n";
+    vector<int> parent(N, -1), pe(N, -1), todo{0};
+    parent[0] = 0;
+    vector<bool> tree(E);
+    coord.assign(E, -1); rev.clear();
+    for (int e = 0; e < E; ++e) { es[e] = e / 3; et[e] = mul(e / 3, gen[e % 3]); }
+    for (size_t i = 0; i < todo.size(); ++i)
+        for (int j = 0; j < 3; ++j) {
+            int e = todo[i] * 3 + j, v = et[e];
+            if (parent[v] < 0) { parent[v] = todo[i]; pe[v] = e; tree[e] = true; todo.push_back(v); }
+        }
+    assert(todo.size() == N);
+    for (int e = 0; e < E; ++e) if (!tree[e]) { coord[e] = rev.size(); rev.push_back(e); }
+
+    Gauss elim(rev.size());
+    vector<vector<int>> accepted;
+    size_t idx = 0;
+    auto impose = [&](const vector<int> &e) -> bool {
+        Bits r(elim.words, 0);
+        for (int a : e) if (coord[a] >= 0) flip(r, coord[a]);
+        if (!elim.add(move(r))) return false;
+        accepted.push_back(e);
+        return true;
+    };
+    auto closeQ = [&]() {
+        while (idx < accepted.size()) {
+            auto e = accepted[idx++];
+            for (int g : gen) {
+                vector<int> f; f.reserve(e.size());
+                for (int a : e) f.push_back(mul(g, a / 3) * 3 + a % 3);
+                impose(f);
+            }
+        }
+    };
+    auto reps = conjReps(4, false);
+    cerr << "rank=" << rev.size() << " order4 classes=" << reps.size() << "\n";
+    for (int q : reps) {
+        vector<int> vo(N, -1), eo(E, -1), vreps, ereps;
+        vector<vector<int>> members;
+        for (int v = 0; v < N; ++v) if (vo[v] < 0) {
+            int i = vreps.size(); vreps.push_back(v);
+            int w = v; do { vo[w] = i; w = mul(q, w); } while (w != v);
+        }
+        for (int e = 0; e < E; ++e) if (eo[e] < 0) {
+            int i = ereps.size(); ereps.push_back(e); members.push_back({});
+            int f = e; do { eo[f] = i; members.back().push_back(f); f = mul(q, f / 3) * 3 + f % 3; } while (f != e);
+        }
+        int nv = vreps.size(), ne = ereps.size();
+        vector<vector<pair<int, int>>> out(nv);
+        vector<int> p(nv, -1), pp(nv, -1), tq{0}; p[0] = 0;
+        for (int i = 0; i < ne; ++i) { int e = ereps[i]; out[vo[es[e]]].push_back({vo[et[e]], i}); }
+        vector<bool> tr(ne);
+        for (size_t i = 0; i < tq.size(); ++i)
+            for (auto [v, e] : out[tq[i]]) if (p[v] < 0) { p[v] = tq[i]; pp[v] = e; tr[e] = true; tq.push_back(v); }
+        assert(tq.size() == (size_t)nv);
+        for (int i = 0; i < ne; ++i) if (!tr[i]) {
+            int e = ereps[i];
+            auto a = treePathEdges(vo[es[e]], p, pp), b = treePathEdges(vo[et[e]], p, pp);
+            a.insert(a.end(), b.begin(), b.end()); a.push_back(i);
+            vector<int> z;
+            for (int j : cancelEdges(a)) z.insert(z.end(), members[j].begin(), members[j].end());
+            impose(z);
+        }
+        closeQ();
+        cerr << "transfer q=" << q << " rank=" << elim.rank << " remaining=" << rev.size() - elim.rank << "\n";
+    }
+    cerr << "final binary dim=" << rev.size() - elim.rank << "\n";
+    vector<int> remain;
+    for (int i = 0; i < (int)rev.size(); ++i) if (elim.piv[i].empty()) remain.push_back(i);
+    ofstream f(out_path); assert(f);
+    f << rev.size() << " " << remain.size() << "\n";
+    for (int x : remain) f << x << " ";
+    f << "\n";
+    for (int i = 0; i < (int)rev.size(); ++i) if (!elim.piv[i].empty()) {
+        f << i;
+        for (U x : elim.piv[i]) f << " " << hex << x << dec;
+        f << "\n";
+    }
+}
+
 static int dim, qdim, qwords, words;
 static vector<Bits> labvec, squares;
 static vector<vector<int>> supports;
@@ -256,7 +353,6 @@ static inline vector<int> conj_edgeword(const vector<int> &e, int g) {
     return f;
 }
 
-// Compute central vector z(e) and assert L(a(e)) == 0.
 static void eval_central(const vector<int> &e, Bits &z) {
     z.assign(qwords, 0);
     Bits v(words, 0);
@@ -270,11 +366,10 @@ static void eval_central(const vector<int> &e, Bits &z) {
     assert(zero(v));
 }
 
-// Quotient projector Psi: F2^{m} -> F2^{c}, where c = m - ce.rank.
 struct QuotientProjector {
     int m = 0, c = 0, cwords = 0;
     vector<int> nonpiv;
-    // 4-bit nibble lookup table: tbl[(nib * 16 + val) * cwords + w]
+    vector<Bits> img;
     int num_nibs = 0;
     vector<U> tbl;
 
@@ -291,10 +386,7 @@ struct QuotientProjector {
         c = nonpiv.size();
         cwords = (c + 63) / 64;
 
-        // Compute image of every standard basis vector e_i in F2^c.
-        // For non-pivot i: unit vector at np_id[i].
-        // For pivot i: sum_{j < i, bit(piv[i], j)} img[j].
-        vector<Bits> img(m, Bits(cwords, 0));
+        img.assign(m, Bits(cwords, 0));
         for (int i = 0; i < m; ++i) {
             if (np_id[i] >= 0) {
                 flip(img[i], np_id[i]);
@@ -311,7 +403,6 @@ struct QuotientProjector {
             }
         }
 
-        // Build 4-bit nibble lookup table.
         int mwords = (m + 63) / 64;
         num_nibs = mwords * 16;
         tbl.assign((size_t)num_nibs * 16 * cwords, 0);
@@ -353,7 +444,6 @@ struct QuotientProjector {
     }
 };
 
-// Self-test: collector + RREF back-substitution + QuotientProjector against direct Gauss.
 static void selftest() {
     mt19937_64 rng(2049);
     long long trials = 0;
@@ -374,38 +464,26 @@ static void selftest() {
             ++trials;
         }
     }
-    // Test RREF + QuotientProjector on random augmented systems.
     for (int tc = 0; tc < 20; ++tc) {
         int n = 120, m = 90, nw = (n + 63) / 64, mw = (m + 63) / 64;
         Gauss ab(n), ce_ref(m);
         vector<Bits> cp_ref(n);
-        vector<pair<Bits, Bits>> rows;
-        // Generate 80 random basis vectors of D (rank <= 80) and 200 dependent combinations.
-        vector<pair<Bits, Bits>> seeds;
+        vector<pair<Bits, Bits>> rows, seeds;
         for (int i = 0; i < 80; ++i) {
             Bits a(nw), z(mw);
-            for (U &x : a) x = rng();
-            a.back() &= (1ULL << (n % 64)) - 1;
-            for (U &x : z) x = rng();
-            z.back() &= (1ULL << (m % 64)) - 1;
-            seeds.push_back({a, z});
-            rows.push_back({a, z});
+            for (U &x : a) x = rng(); a.back() &= (1ULL << (n % 64)) - 1;
+            for (U &x : z) x = rng(); z.back() &= (1ULL << (m % 64)) - 1;
+            seeds.push_back({a, z}); rows.push_back({a, z});
         }
         for (int i = 0; i < 150; ++i) {
             Bits a(nw, 0), z(mw, 0);
             for (int j = 0; j < 5; ++j) {
                 int idx = rng() % seeds.size();
-                xv(a, seeds[idx].first);
-                xv(z, seeds[idx].second);
+                xv(a, seeds[idx].first); xv(z, seeds[idx].second);
             }
-            // Add random central perturbation
-            if (i % 3 == 0) {
-                for (U &x : z) x ^= rng();
-                z.back() &= (1ULL << (m % 64)) - 1;
-            }
+            if (i % 3 == 0) { for (U &x : z) x ^= rng(); z.back() &= (1ULL << (m % 64)) - 1; }
             rows.push_back({a, z});
         }
-        // Reference direct augmented elimination
         for (auto [a, z] : rows) {
             bool added_ab = false;
             for (int k = nw - 1; k >= 0 && !added_ab; --k)
@@ -419,7 +497,6 @@ static void selftest() {
                 }
             if (!added_ab) ce_ref.add(move(z));
         }
-        // RREF cp_rref from ab.piv and cp_ref
         vector<Bits> cp_rref(n);
         for (int p = 0; p < n; ++p) {
             if (ab.piv[p].empty()) continue;
@@ -428,7 +505,6 @@ static void selftest() {
                 if (!ab.piv[q].empty() && bit(ab.piv[p], q)) xv(z, cp_rref[q]);
             cp_rref[p] = move(z);
         }
-        // Test RREF + QuotientProjector
         Gauss ce_part(m);
         for (size_t idx = 0; idx < rows.size() / 2; ++idx) {
             Bits z = rows[idx].second;
@@ -446,43 +522,31 @@ static void selftest() {
             ce_small.add(proj.project(z));
         }
         assert(ce_part.rank + ce_small.rank == ce_ref.rank);
-        // Check 50 random target membership queries
         for (int q = 0; q < 50; ++q) {
-            Bits t(mw);
-            for (U &x : t) x = rng();
-            t.back() &= (1ULL << (m % 64)) - 1;
-            bool in_ref = zero(ce_ref.reduce(t));
-            bool in_proj = zero(ce_small.reduce(proj.project(t)));
-            assert(in_ref == in_proj);
+            Bits t(mw); for (U &x : t) x = rng(); t.back() &= (1ULL << (m % 64)) - 1;
+            assert(zero(ce_ref.reduce(t)) == zero(ce_small.reduce(proj.project(t))));
         }
     }
     cout << "PASS " << trials << " collector comparisons + 20 RREF/QuotientProjector tests\n";
 }
 
-// Generate all fundamental transfer loop words for an order-4 element q.
 static vector<vector<int>> make_transfer_words(int q, const vector<int> &par, const vector<int> &pe, const vector<int> &allrep) {
     vector<int> vo(N, -1), eo(E, -1), vreps, ereps;
     for (int v = 0; v < N; ++v)
         if (vo[v] < 0) {
             int i = vreps.size(); vreps.push_back(v);
-            int w = v;
-            do { vo[w] = i; w = mul(q, w); } while (w != v);
+            int w = v; do { vo[w] = i; w = mul(q, w); } while (w != v);
         }
     for (int e = 0; e < E; ++e)
         if (eo[e] < 0) {
             int i = ereps.size(); ereps.push_back(e);
-            int t = e;
-            do { eo[t] = i; t = mul(q, t / 3) * 3 + t % 3; } while (t != e);
+            int t = e; do { eo[t] = i; t = mul(q, t / 3) * 3 + t % 3; } while (t != e);
         }
     int nv = vreps.size(), ne = ereps.size();
     vector<vector<pair<int, int>>> out(nv);
-    vector<int> p(nv, -1), pp(nv, -1), tq{0};
-    p[0] = 0;
+    vector<int> p(nv, -1), pp(nv, -1), tq{0}; p[0] = 0;
     vector<bool> tr(ne);
-    for (int i = 0; i < ne; ++i) {
-        int e = ereps[i];
-        out[vo[es[e]]].push_back({vo[et[e]], i});
-    }
+    for (int i = 0; i < ne; ++i) { int e = ereps[i]; out[vo[es[e]]].push_back({vo[et[e]], i}); }
     for (size_t i = 0; i < tq.size(); ++i)
         for (auto [v, e] : out[tq[i]])
             if (p[v] < 0) { p[v] = tq[i]; pp[v] = e; tr[e] = true; tq.push_back(v); }
@@ -505,9 +569,8 @@ static vector<vector<int>> make_transfer_words(int q, const vector<int> &par, co
         int j = find(powers.begin(), powers.end(), g) - powers.begin();
         assert(j < 4);
         vector<int> w;
-        if (j % 2) {
-            w = wpow(s, 4);
-        } else {
+        if (j % 2) w = wpow(s, 4);
+        else {
             append(s, winv(wpow(t, j)));
             assert(wordvalue(s) == 0);
             append(s, t);
@@ -524,6 +587,23 @@ int main(int argc, char **argv) {
         selftest();
         return 0;
     }
+    if (argc > 1 && string(argv[1]) == "--gen-basis") {
+        string out_path = (argc > 2) ? argv[2] : "/tmp/crown_square_binary_basis.txt";
+        generate_binary_basis(out_path);
+        return 0;
+    }
+
+    string basis_path = "/tmp/crown_square_binary_basis.txt";
+    string save_quotient_path = "";
+    for (int i = 1; i < argc; ++i) {
+        string arg = argv[i];
+        if (arg == "--save-quotient" && i + 1 < argc) {
+            save_quotient_path = argv[++i];
+        } else if (arg[0] != '-') {
+            basis_path = arg;
+        }
+    }
+
     auto t_start = chrono::steady_clock::now();
     auto elapsed = [&]() {
         return chrono::duration<double>(chrono::steady_clock::now() - t_start).count();
@@ -534,6 +614,7 @@ int main(int argc, char **argv) {
     iota(allrep.begin(), allrep.end(), 0);
     par[0] = 0;
     vector<bool> tree(E);
+    coord.assign(E, -1); rev.clear();
     for (int e = 0; e < E; ++e) { es[e] = e / 3; et[e] = mul(e / 3, gen[e % 3]); }
     for (size_t i = 0; i < todo.size(); ++i)
         for (int j = 0; j < 3; ++j) {
@@ -543,7 +624,6 @@ int main(int argc, char **argv) {
     assert(todo.size() == N);
     for (int e = 0; e < E; ++e) if (!tree[e]) { coord[e] = rev.size(); rev.push_back(e); }
 
-    string basis_path = (argc > 1) ? argv[1] : "/tmp/pr96/crown_square_binary_basis.txt";
     ifstream f(basis_path);
     int n;
     assert(f >> n >> dim);
@@ -585,10 +665,7 @@ int main(int argc, char **argv) {
     cerr << "[init " << fixed << setprecision(2) << elapsed() << "s] n=" << n
          << " dim=" << dim << " gamma=" << qdim << " target_supp=" << supp(goodv).size() << "\n";
 
-    // =========================================================================
-    // PHASE 1: Reach full binary rank (n - dim = 30548) with actual forbidden
-    // relation words, computing cp[p] ONLY for the 30548 accepted binary pivots.
-    // =========================================================================
+    // PHASE 1: Reach full binary rank (n - dim = 30548)
     Gauss ab(n);
     vector<Bits> cp(n);
     vector<vector<int>> p1_keep;
@@ -602,10 +679,7 @@ int main(int argc, char **argv) {
     auto p1_try_add = [&](const vector<int> &e) -> bool {
         if (ab.rank == n - dim) return false;
         Bits a(ab.words, 0);
-        for (int ff : e) {
-            int i = coord[abs(ff) - 1];
-            if (i >= 0) flip(a, i);
-        }
+        for (int ff : e) { int i = coord[abs(ff) - 1]; if (i >= 0) flip(a, i); }
         used_pivs.clear();
         for (int k = ab.words - 1; k >= 0; --k) {
             while (a[k]) {
@@ -635,29 +709,20 @@ int main(int argc, char **argv) {
     for (int q : reps4) {
         if (ab.rank == n - dim) break;
         auto twords = make_transfer_words(q, par, pe, allrep);
-        for (const auto &ew : twords) {
-            p1_try_add(ew);
-            if (ab.rank == n - dim) break;
-        }
+        for (const auto &ew : twords) { p1_try_add(ew); if (ab.rank == n - dim) break; }
         while (p1_done < p1_keep.size() && ab.rank < n - dim) {
             auto e = p1_keep[p1_done++];
-            for (int g : gen) {
-                p1_try_add(conj_edgeword(e, g));
-                if (ab.rank == n - dim) break;
-            }
+            for (int g : gen) { p1_try_add(conj_edgeword(e, g)); if (ab.rank == n - dim) break; }
         }
         cerr << "[phase1 " << elapsed() << "s] q=" << q << " ab_rank=" << ab.rank
              << "/" << (n - dim) << " p1_keep=" << p1_keep.size() << "\n";
     }
     assert(ab.rank == n - dim);
 
-    // =========================================================================
-    // RREF: Compute cp_rref[p] for all 30548 pivots using 8-bit Four Russians.
-    // =========================================================================
+    // RREF: Compute cp_rref[p] using 8-bit Four Russians
     cerr << "[rref " << elapsed() << "s] computing exact RREF cp_rref...\n";
     vector<uint8_t> is_piv(n, 0);
     for (int p = 0; p < n; ++p) if (!ab.piv[p].empty()) is_piv[p] = 1;
-
     vector<Bits> cp_rref(n);
     for (int p = 0; p < n; ++p) if (is_piv[p]) cp_rref[p] = move(cp[p]);
     cp.clear(); cp.shrink_to_fit();
@@ -665,31 +730,25 @@ int main(int argc, char **argv) {
     int nbytes = (n + 7) / 8;
     vector<U> byte_tbl(256 * qwords);
     for (int b = 0; b < nbytes; ++b) {
-        int base = b * 8;
-        int end = min(n, base + 8);
-        // Finish intra-byte dependencies for base..end-1
+        int base = b * 8, end = min(n, base + 8);
         uint8_t piv_mask = 0;
         for (int p = base; p < end; ++p) {
             if (!is_piv[p]) continue;
             piv_mask |= (uint8_t)(1u << (p - base));
-            for (int q = base; q < p; ++q) {
+            for (int q = base; q < p; ++q)
                 if (is_piv[q] && bit(ab.piv[p], q)) xv(cp_rref[p], cp_rref[q]);
-            }
         }
         if (!piv_mask) continue;
-        // Build 256-entry XOR table for this byte
         fill(byte_tbl.begin(), byte_tbl.begin() + qwords, 0);
         for (int mask = 1; mask < 256; ++mask) {
             if (mask & ~piv_mask) continue;
-            int lsb = __builtin_ctz(mask);
-            int prev = mask ^ (1 << lsb);
+            int lsb = __builtin_ctz(mask), prev = mask ^ (1 << lsb);
             U *dst = byte_tbl.data() + (size_t)mask * qwords;
             const U *src = byte_tbl.data() + (size_t)prev * qwords;
             const U *addv = cp_rref[base + lsb].data();
             for (int j = 0; j < qwords; ++j) dst[j] = src[j] ^ addv[j];
         }
-        int word_idx = b >> 3;
-        int shift = (b & 7) * 8;
+        int word_idx = b >> 3, shift = (b & 7) * 8;
         #pragma omp parallel for schedule(static)
         for (int p = end; p < n; ++p) {
             if (!is_piv[p] || word_idx >= (int)ab.piv[p].size()) continue;
@@ -700,8 +759,6 @@ int main(int argc, char **argv) {
             for (int j = 0; j < qwords; ++j) dst[j] ^= src[j];
         }
     }
-
-    // Self-verify cp_rref on 200 sampled words from p1_keep
     {
         Bits z;
         for (size_t idx = 0; idx < p1_keep.size(); idx += max<size_t>(1, p1_keep.size() / 200)) {
@@ -716,9 +773,7 @@ int main(int argc, char **argv) {
     ab.piv.clear(); ab.piv.shrink_to_fit();
     cerr << "[rref " << elapsed() << "s] RREF verified and ab.piv freed!\n";
 
-    // =========================================================================
-    // PHASE 2 & 3: Exact central closure using RREF + QuotientProjector.
-    // =========================================================================
+    // PHASE 2 & 3: Exact central closure using RREF + QuotientProjector
     Gauss ce(qdim);
     bool projected = false;
     QuotientProjector proj;
@@ -744,9 +799,7 @@ int main(int argc, char **argv) {
         target_proj = proj.project(target);
         cp_proj.resize(n);
         #pragma omp parallel for schedule(static)
-        for (int p = 0; p < n; ++p) {
-            if (is_piv[p]) cp_proj[p] = proj.project(cp_rref[p]);
-        }
+        for (int p = 0; p < n; ++p) if (is_piv[p]) cp_proj[p] = proj.project(cp_rref[p]);
         cp_rref.clear(); cp_rref.shrink_to_fit();
         ce.piv.clear(); ce.piv.shrink_to_fit();
         projected = true;
@@ -759,25 +812,13 @@ int main(int argc, char **argv) {
         ++total_rows;
         eval_central(e, zbuf);
         if (!projected) {
-            for (int ff : e) {
-                int i = coord[abs(ff) - 1];
-                if (i >= 0 && is_piv[i]) xv(zbuf, cp_rref[i]);
-            }
-            if (ce.add(zbuf)) {
-                ce_keep.push_back(e);
-                return true;
-            }
+            for (int ff : e) { int i = coord[abs(ff) - 1]; if (i >= 0 && is_piv[i]) xv(zbuf, cp_rref[i]); }
+            if (ce.add(zbuf)) { ce_keep.push_back(e); return true; }
             return false;
         } else {
             Bits zp = proj.project(zbuf);
-            for (int ff : e) {
-                int i = coord[abs(ff) - 1];
-                if (i >= 0 && is_piv[i]) xv(zp, cp_proj[i]);
-            }
-            if (ce_small.add(move(zp))) {
-                ce_keep.push_back(e);
-                return true;
-            }
+            for (int ff : e) { int i = coord[abs(ff) - 1]; if (i >= 0 && is_piv[i]) xv(zp, cp_proj[i]); }
+            if (ce_small.add(move(zp))) { ce_keep.push_back(e); return true; }
             return false;
         }
     };
@@ -785,11 +826,7 @@ int main(int argc, char **argv) {
     auto close_ce = [&]() -> bool {
         while (ce_done < ce_keep.size()) {
             auto e = ce_keep[ce_done++];
-            for (int g : gen) {
-                if (add_word(conj_edgeword(e, g))) {
-                    if (is_killed()) return true;
-                }
-            }
+            for (int g : gen) if (add_word(conj_edgeword(e, g)) && is_killed()) return true;
             if (!projected && ce.rank >= 14000) {
                 switch_to_projected();
                 if (is_killed()) return true;
@@ -804,17 +841,13 @@ int main(int argc, char **argv) {
     };
 
     // 2a. All 315 forbidden involution constants
-    for (int q = 1; q < N; ++q) {
-        if (mul(q, q) == 0 && !good(q)) {
-            auto t = pathword(q, par, pe, allrep);
-            add_word(edgeword(wpow(t, 4)));
-        }
-    }
+    for (int q = 1; q < N; ++q)
+        if (mul(q, q) == 0 && !good(q)) add_word(edgeword(wpow(pathword(q, par, pe, allrep), 4)));
     cerr << "[phase2a " << elapsed() << "s] constants ce_rank=" << ce_rank()
          << " rows=" << total_rows << " target=" << (is_killed() ? "KILLED" : "SURVIVES") << "\n";
     if (is_killed()) { cout << "KILLED at constants\n"; return 0; }
 
-    // 2b. Conjugates of all p1_keep words (so every binary-pivot word is F-closed!)
+    // 2b. Conjugates of all p1_keep words
     for (size_t idx = 0; idx < p1_keep.size(); ++idx) {
         for (int g : gen) add_word(conj_edgeword(p1_keep[idx], g));
         if (!projected && ce.rank >= 14000) {
@@ -859,10 +892,7 @@ int main(int argc, char **argv) {
 
     if (!projected) switch_to_projected();
 
-    // =========================================================================
-    // PHASE 3: Constant, single, and ordered pair fourth powers on basis lifts
-    // of U for all forbidden involution and order-4 conjugacy reps + F-closure.
-    // =========================================================================
+    // PHASE 3: Constant, single, and ordered pair fourth powers on basis lifts of U
     vector<vector<int>> basisword(dim);
     for (int i = 0; i < dim; ++i) {
         int e = rev[rem[i]];
@@ -909,38 +939,35 @@ int main(int argc, char **argv) {
     }
 
     assert(ce_done == ce_keep.size());
-    if (argc > 2) {
-        // Reconstruct coordinates of the final quotient by composing the
-        // quotient at the first switch with the quotient by remaining rows.
-        assert(projected && !is_killed());
-        QuotientProjector final_proj;
-        final_proj.build(ce_small);
-        auto out_coord = [&](const Bits &z) { return final_proj.project(z); };
-        auto out = ofstream(argv[2], ios::binary | ios::trunc);
-        auto put_int = [&](int v) { out.write(reinterpret_cast<const char *>(&v), sizeof(v)); };
-        auto put_bits = [&](const Bits &v) {
-            out.write(reinterpret_cast<const char *>(v.data()), v.size() * sizeof(U));
-        };
-        put_int(n); put_int(dim); put_int(qdim); put_int(final_proj.c);
-        put_bits(goodv);
-        put_bits(out_coord(target_proj));
-        // The pinned G0 reader skips these two legacy action sections.
-        // Fill them with zero, not with alleged action matrices.
-        for (int k = 0; k < 3*dim; ++k) put_bits(Bits(words, 0));
-        for (int k = 0; k < 3*final_proj.c; ++k) put_bits(Bits(final_proj.cwords, 0));
-        for (int k = 0; k < qdim; ++k) {
-            Bits v(qwords, 0); flip(v, k);
-            put_bits(out_coord(proj.project(v)));
-        }
-        for (int k = 0; k < n; ++k) {
-            if (is_piv[k]) put_bits(out_coord(cp_proj[k]));
-            else put_bits(Bits(final_proj.cwords, 0));
-        }
-        out.flush();
-        if (!out) { cerr << "quotient write failed\n"; return 2; }
-        cout << "EXPORTED quotient rank " << final_proj.c << "\n";
-    }
     cout << "COMPLETE SURVIVES ab_rank=" << (n - dim) << " ce_rank=" << ce_rank()
          << " rows=" << total_rows << " elapsed=" << elapsed() << "s\n";
+
+    // Optionally save exact surviving quotient data for crown_counterexample_g0.cpp
+    if (!save_quotient_path.empty()) {
+        QuotientProjector proj2;
+        proj2.build(ce_small);
+        int Cdim = proj2.c, Cwords = proj2.cwords;
+        vector<Bits> Phi_gamma(qdim);
+        for (int i = 0; i < qdim; ++i) Phi_gamma[i] = proj2.project(proj.img[i]);
+        vector<Bits> Phi_cp(n, Bits(Cwords, 0));
+        for (int p = 0; p < n; ++p) if (is_piv[p]) Phi_cp[p] = proj2.project(cp_proj[p]);
+        Bits target_C = proj2.project(target_proj);
+        assert(!zero(target_C));
+
+        ofstream out(save_quotient_path, ios::binary);
+        assert(out);
+        auto write_int = [&](int x) { out.write((char *)&x, sizeof(x)); };
+        auto write_bits = [&](const Bits &b) { out.write((char *)b.data(), b.size() * sizeof(U)); };
+        write_int(n); write_int(dim); write_int(qdim); write_int(Cdim);
+        write_bits(goodv); write_bits(target_C);
+        // Reserve U_act and C_act slots (crown_counterexample_g0 recomputes exact U_act/C_act directly)
+        Bits zero_u(words, 0), zero_c(Cwords, 0);
+        for (int gi = 0; gi < 3; ++gi) for (int i = 0; i < dim; ++i) write_bits(zero_u);
+        for (int gi = 0; gi < 3; ++gi) for (int k = 0; k < Cdim; ++k) write_bits(zero_c);
+        for (int i = 0; i < qdim; ++i) write_bits(Phi_gamma[i]);
+        for (int p = 0; p < n; ++p) write_bits(Phi_cp[p]);
+        out.close();
+        cerr << "[saved " << elapsed() << "s] " << save_quotient_path << " (Cdim=" << Cdim << ")\n";
+    }
     return 0;
 }
