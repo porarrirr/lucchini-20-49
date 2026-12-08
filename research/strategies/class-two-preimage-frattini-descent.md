@@ -83,14 +83,9 @@ exactly Phi(P) and retaining the witness by fiber rigidity.
 In the least-order setting this forces U=0. More generally the
 preimage P_L of W in L has kernel Phi(P), not necessarily
 Phi(P_L). However P_L maps onto W and contains Phi(P), and
-Phi(P_L)<=Phi(P). For descent below it suffices to work in a
-least-order extension with the two splitting conditions holding
-in that extension; alternatively Section 4 shows the direct
-subgroup argument for arbitrary extensions with both splittings.
-
-For arbitrary extensions with both splittings, the pullback L
-has kernel K'=Phi(P). At order eight K' is abelian by the
-commutator bound below, whether or not K'=Phi(P_L).
+Phi(P_L)<=Phi(P). At order eight Phi(P) is abelian by the commutator bound
+below, so the pullback L is an abelian-kernel selective
+extension even when Phi(P_L) is smaller.
 
 ## 3. Exact descent for every class-two preimage (arbitrary K)
 
@@ -202,9 +197,8 @@ cache, tests, and verify.py NOT RUN. The local experiment does not
 verify the general proof or the external-y descent.
 Independent review #5: check the collection, Frattini formula,
 and descent for bad elements with image of order four.
-Next: lake env lean Lucchini/Research/ClassTwoPreimage.lean;
-lake exe cache get; python3 -m unittest discover -s tests;
-python3 scripts/verify.py (cache first on a fresh checkout).
+Next: lake exe cache get; lake env lean Lucchini/Research/ClassTwoPreimage.lean;
+python3 -m unittest discover -s tests; python3 scripts/verify.py.
 First open mathematical goal: rule out or construct nonsplit
 Frattini-layer obstructions with U != 0 and either the module
 extension or the restriction over H nonsplit, or with P of class
