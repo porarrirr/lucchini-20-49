@@ -20,8 +20,14 @@ For a split extension G = V ⋊ Q with action factoring through π, take E = V �
 
 In particular, suppose A is a nontrivial p-group and V a nonzero irreducible F_p[Q]-module. The kernel of each projection is a normal p-group (isomorphic to A^{t-1}). A finite p-group acting on the finite set V has a number of fixed points congruent to |V| modulo p, since all non-singleton orbits have size divisible by p. Zero is fixed and |V| is divisible by p, so the fixed subspace is nonzero. Normality makes it Q-invariant, so irreducibility makes it all of V. Thus the action factors through the projection and the split extension is not minimal-exponent.
 
+## Cross-characteristic p-group kernels: no descent needed
+
+Let β:G → Q be any surjection with p-group kernel N, and assume the crown base A is an r-group for a prime r ≠ p. Take H = β⁻¹(B) for the diagonal B. As |Q:B| = |A|^{t-1}, also |G:H| is coprime to p, so H contains a Sylow p-subgroup of G and attains the p-part of exp(G). For every prime ℓ ≠ p, each ℓ-subgroup of G embeds in Q under β, while Q is a quotient of G; therefore the ℓ-parts of exp(G) and exp(Q) agree. Since H surjects onto B and exp(B) = exp(Q), H attains all these ℓ-parts too. So H is proper with exp(H) = exp(G), even for nonsplit extensions with arbitrary p-group kernel in this case.
+
+Thus for an abelian r-group crown base, split extensions by an irreducible elementary abelian kernel are excluded in both characteristics. In cross-characteristic the splitting and irreducibility assumptions are unnecessary.
+
 ## Scope and next obligation
 
-A smallest counterexample to 20.49 must be minimal-exponent: a proper subgroup of the same exponent would either be a smaller counterexample or supply the missing pair. This excludes the split same-characteristic extensions above from such a counterexample, without assuming the quotient itself is minimal-exponent. It does not settle arbitrary irreducible actions in a different characteristic, nor extensions not pulled back along a coordinate projection, nor the case t = 1. The next obligation for this route is to identify a usable descent hypothesis for nonsplit extensions or to exhibit the obstruction to descent; keep it outside the selected route until verified.
+A smallest counterexample to 20.49 must be minimal-exponent: a proper subgroup of the same exponent would either be a smaller counterexample or supply the missing pair. This excludes the classes above without assuming the quotient itself is minimal-exponent. It does not settle arbitrary nonsplit extensions by same-characteristic kernels, nor the case t = 1. The next obligation is to determine whether, for an irreducible same-characteristic kernel, a nonsplit extension always has an exponent-preserving proper subgroup or yields a counterexample to that auxiliary claim. Keep the note outside the selected route until the remaining implications are checked.
 
 Reference for crown-based powers and their use in the generation problem: [Detomi, Lucchini and Roney-Dougal, §2](https://arxiv.org/abs/1410.7569). This note uses only the explicit fiber-product definition above.
