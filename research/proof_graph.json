@@ -16,6 +16,14 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "sl2-4-abelian-kernel-lattice-exclusion": {
+      "title": "SL2(4) 冠商のアーベル核排除と最大2冪証人の交換子条件",
+      "issue": 2,
+      "state": "candidate",
+      "evidence": "[厳密 mod 4 計算と証明候補](research/strategies/sl2-4-mod4-lattice-exclusion.md)",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
