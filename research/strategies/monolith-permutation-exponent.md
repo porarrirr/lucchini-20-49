@@ -106,11 +106,7 @@ intertwining with the two generators. This computation was executed in V8;
 Node replay and Lean/repository verifier were not run. Replay:
 `node Lucchini/Research/monolith_a5_degree12.js`.
 
-**Next obligation:** handle larger degree-12 permutation images, or
-decide whether higher \(2^a\) coordinate factors permit two natural
-quotients in different 2-adic layers. The calculation only applies to an
-elementary abelian coordinate group; filtration by itself does not prove
-the same result for higher cyclic orders.
+**Order-four boundary:** [the antipodal construction](../failures/degree12-cyclic-outer-rank-four.md) gives two natural quotients over cyclic order-four coordinates, and realizes a genuine strict 2-deficit at degree 12 with monolith PSL₂(16)¹². A proper crown preimage still has the full exponent. Thus the degree-12 lower bound is sharp for the strict-deficit hypotheses, but this is not a counterexample to 20.49. The next useful question is what enforces a maximum witness in a proper crown preimage in more general even-outer cases.
 
 ## Checks and limits
 The companion Node.js script enumerates all 7,200 elements of A5 wr C2 and all 120 elements of S5. It checks the return formula in the inner-return setting, and confirms that arbitrary outer p-returns cannot be treated as inner: e_2(A5)=2 but the odd S5 coset contains elements of order 4. These are sanity checks, not a proof of the general lemma. Bounding the outer-coset maxima in the remaining cases and excluding large permutation images remain open here. No change to Target, Result, graph, or active route.
