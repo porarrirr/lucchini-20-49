@@ -73,6 +73,11 @@
 | 同じラベル表の2座標から位数8の証人を得る (`g0-shared-order-witness`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedEndpoint.marked_order_eight` | `g0-two-left-label-witness` (参照確認済み), `g0-table-binary-cocycle` (参照確認済み) |
 | 具体的クラウン上で反証に十分な条件を形式化する (`g0-shared-conditional-refutation`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedEndpoint.notKourovka_of_shared_candidate` | `g0-shared-order-witness` (参照確認済み), `selective-crown-refutation-interface` (参照確認済み), `g0-table-binary-cocycle` (参照確認済み) |
 | 禁止された非単位商元を21個の具体的な共役類代表で覆う (`g0-bad-orbit-coverage`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0BadOrbitCover.closedCover` | — |
+| 禁止類の持ち上げの4乗を基準値と線形補正に分解する (`g0-bad-affine-label`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0BadAffine.affine_coset_four` | — |
+| 商で位数2なら持ち上げの4乗を基準値だけで確定する (`g0-bad-involution-constant`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0BadAffine.coset_four_of_involution_base` | — |
+| 38基底で補正がゼロならコセット全体で4乗が消える (`g0-bad-affine-axes`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0BadAffine.coset_four_of_axes` | `g0-bad-affine-label` (参照確認済み) |
+| 同じ証明書のブロック検査をコセット全体の4乗に接続する (`g0-bad-packed-block-sound`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0BadBlockSound.fourth_of_blocks` | `g0-bad-involution-constant` (参照確認済み), `g0-bad-affine-axes` (参照確認済み) |
+| 代表の固定語と全ブロックからそのすべての持ち上げを検証する (`g0-bad-representative-replay`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0BadRepresentative.representative_four` | `g0-bad-packed-block-sound` (参照確認済み) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 

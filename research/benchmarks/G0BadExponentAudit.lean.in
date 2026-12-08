@@ -1,0 +1,34 @@
+import G0BadFinal
+
+namespace Lucchini.G0BadExponentAudit
+
+open G0CandidateKernel G0SharedEndpoint G0Checked G0SharedData G0BadOrbitCover
+
+abbrev GroupModel := Ext F (L table)
+
+def pi : GroupModel →* CrownF4.Q := project F (L table)
+
+theorem forbidden (y : GroupModel) (h : (pi y)^4 = 1)
+    (hn : ¬ CrownF4.good (pi y)) : y^4 = 1 := by
+  by_cases h1 : pi y = 1
+  · exact G0KernelVerified.kernelFour y h1
+  · exact pow_four_of_cover pi (project_surjective F (L table) (marked_right table))
+      coverRep y G0BadFinal.allLifts (closedCover (pi y) h1 ⟨h,hn⟩)
+
+theorem exponent120 : Monoid.exponent GroupModel = 120 := by
+  let x := liftIn F (L table) 0
+  have hx : orderOf x = 8 := by
+    have hh := orderOf_injective (Ext F (L table)).subtype Subtype.val_injective x
+    rw [← hh]
+    exact orderWitness
+  refine exponent_eq_120_of_selective_lifts pi
+    (project_surjective F (L table) (marked_right table)) CrownF4.exponent_eq_sixty x hx ?_
+  intro y hy
+  by_cases hg : CrownF4.good (pi y)
+  · have h2 : pi (y^2) = 1 := by rw [map_pow]; exact CrownF4.good_pow_two _ hg
+    have h4 := G0KernelVerified.kernelFour (y^2) h2
+    simpa only [← pow_mul, Nat.reduceMul] using h4
+  · rw [show (8:Nat) = 4*2 by decide, pow_mul, forbidden y hy hg, one_pow]
+
+#print axioms exponent120
+end Lucchini.G0BadExponentAudit
