@@ -1,5 +1,5 @@
 /* Independent Agent 01 replay of the #93 portable dual; uses exact GF(2) bit operations. */
-function verify(dualText,frameText,mode="all",report=()=>{}){
+function verify(dualText,frameText,mode="all",report=()=>{},opts={}){
   const need=(b,msg)=>{if(!b)throw Error(msg)};
   const P32=x=>{x^=x>>>16;x^=x>>>8;x^=x>>>4;return (0x6996>>>(x&15))&1};
   const ls=dualText.trim().split(/\r?\n/),[tag,ds,ns]=ls[0].split(/\s+/),d=+ds,n=+ns,W=6;
@@ -41,15 +41,15 @@ function verify(dualText,frameText,mode="all",report=()=>{}){
   for(let q of Q)if(q!==I&&bad(q)&&!seen.has(q)){reps.push(q);let queue=[q];seen.add(q);for(let x of queue)for(let j=0;j<3;j++){let y=mul(mul(gens[j],x),inverse[j]);need(bad(y),"bad conjugacy");if(!seen.has(y)){seen.add(y);queue.push(y)}}}need(reps.length===21&&seen.size===3915,"forbidden classes");
   const target=word([1,1,1,1])[1],root=translation(I),tmp=new Uint32Array(W);need(evalPath(target,root,tmp)===1&&zero(tmp),"target separator");
   // Packed BigInt row XOR, with a monotone leading-word scan.
-  const frame=[],piv=new Array(n),rw=Math.ceil(n/32),rows=new Uint32Array(rw);let rank=0;
-  for(let l of frameText.trim().split(/\r?\n/)){let w=JSON.parse(l);need(Array.isArray(w)&&bad(Q[word(w)[0]]),"frame forbidden");let [end,a]=word([...w,...w,...w,...w]);need(end===0,"frame loop");frame.push(a);need(evalPath(a,root,tmp)===0&&zero(tmp),"root frame");rows.fill(0);let top=0;
+  const frame=[],piv=new Array(n),rw=Math.ceil(n/32),rows=new Uint32Array(rw);let rank=0; const shard=mode==="shard";
+  for(let l of frameText.trim().split(/\r?\n/)){let w=JSON.parse(l);need(Array.isArray(w)&&bad(Q[word(w)[0]]),"frame forbidden");let [end,a]=word([...w,...w,...w,...w]);need(end===0,"frame loop");frame.push(a);need(evalPath(a,root,tmp)===0&&zero(tmp),"root frame");if(shard)continue;rows.fill(0);let top=0;
     for(let e of a){let k=coord[Math.abs(e)-1];if(k>=0){rows[k>>>5]^=1<<(k&31);top=Math.max(top,k>>>5)}}
     let inserted=false,x=0n;for(let k=0;k<=top;k++)if(rows[k])x^=BigInt(rows[k])<<BigInt(k*32);let k=top;while(x){const w=Number(x>>BigInt(k*32));if(!w){--k;continue}const p=32*k+31-Math.clz32(w);if(piv[p]===undefined){piv[p]=x;rank++;inserted=true;break}x^=piv[p];}
     need(inserted,"dependent frame")
   }
-  need(rank===n-d&&frame.length===rank,"frame rank");report({stage:"frame",rank,bad2,bad4,good,classes:reps.length,target:1});if(mode==="frame")return {rank,bad2,bad4,good,classes:reps.length,target:1};
+  need(frame.length===n-d&&(shard||rank===frame.length),"frame rank");report({stage:shard?"frame-input-only":"frame",rank,bad2,bad4,good,classes:reps.length,target:1});if(mode==="frame")return {rank,bad2,bad4,good,classes:reps.length,target:1};
   let equiv=0;
-  for(let g of gens){let t=translation(g),basis=Array.from(chosen,k=>{let v=new Uint32Array(W);evalPath(template[k],t,v);return v}),bt=lookup(basis);
+  if(!shard)for(let g of gens){let t=translation(g),basis=Array.from(chosen,k=>{let v=new Uint32Array(W);evalPath(template[k],t,v);return v}),bt=lookup(basis);
     for(let i=0;i<n;i++){evalPath(template[i],t,tmp);need(same(tmp,mask(V.subarray(i*W,(i+1)*W),bt)),"parity equivariance "+i);equiv++}}
   report({stage:"equivariance",equiv});
   const sp=new Map(),orbit=[],tried=new Set();
@@ -62,15 +62,16 @@ function verify(dualText,frameText,mode="all",report=()=>{}){
     return offset|(pack(forms)<<BigInt(n));
   }
   function add(h){if(tried.has(h))return;tried.add(h);let v=signature(h);while(v){let s=v.toString(16),p=4*(s.length-1)+31-Math.clz32(parseInt(s[0],16)),r=sp.get(p);if(r===undefined){sp.set(p,v);orbit.push(h);return}v^=r}}
-  add(I);for(let h of orbit)for(let g of gens)add(mul(h,g));need(orbit.length>0,"empty orbit");
-  report({stage:"orbit",orbit:orbit.length,conjugations:tried.size});
-  if(mode==="orbit")return {rank,equiv,orbit:orbit.length,conjugations:tried.size};
+  if(shard){need(Array.isArray(opts.basis)&&opts.basis.length>0&&opts.basis[0]===I&&new Set(opts.basis).size===opts.basis.length&&opts.basis.every(h=>Number.isInteger(h)&&h>=0&&h<N),"shard orbit list");orbit.push(...opts.basis)}else{add(I);for(let h of orbit)for(let g of gens)add(mul(h,g));need(orbit.length>0,"empty orbit")}
+  report({stage:shard?"orbit-input-only":"orbit",orbit:orbit.length,conjugations:tried.size,basis:orbit});
+  if(mode==="orbit")return {rank,equiv,orbit:orbit.length,conjugations:tried.size,basis:orbit};
   const maps=orbit.map(translation);let frameChecks=0;
-  for(let i=0;i<maps.length;i++){let t=maps[i];for(let a of frame){need(evalPath(a,t,tmp)===0&&zero(tmp),"core frame "+i);frameChecks++}}
-  report({stage:"core-frame",frameChecks});if(mode==="core-frame")return {rank,equiv,orbit:orbit.length,conjugations:tried.size,frameChecks};
+  const [f0,f1]=shard?(opts.frameRange||[0,0]):[0,maps.length];need(0<=f0&&f0<=f1&&f1<=maps.length,"frame shard range");for(let i=f0;i<f1;i++){let t=maps[i];for(let a of frame){need(evalPath(a,t,tmp)===0&&zero(tmp),"core frame "+i);frameChecks++}}
+  report({stage:"core-frame",frameChecks,range:[f0,f1]});if(mode==="core-frame")return {rank,equiv,orbit:orbit.length,conjugations:tried.size,frameChecks};
   const chosenWords=Array.from(chosen,k=>{let e=rev[k];return [...path[Math.floor(e/3)],e%3+1,...invw(path[R[e]])]});
   let constants=0,norms=0,mixed=0;
-  for(let q of reps){
+  const [c0,c1]=shard?(opts.classRange||[0,0]):[0,reps.length];need(0<=c0&&c0<=c1&&c1<=reps.length,"class shard range");
+  for(let q of reps.slice(c0,c1)){
     const w=path[idx[q]],four=word([...w,...w,...w,...w])[1],prefix=[[],w,[...w,...w],[...w,...w,...w]],loops=chosenWords.map(r=>prefix.map(p=>{let [v,a]=word([...p,...r,...invw(p)]);need(v===0,"norm loop");return a}));
     for(let h=0;h<maps.length;h++){
       let t=maps[h];need(evalPath(four,t,tmp)===0&&zero(tmp),"constant");constants++;
@@ -85,13 +86,14 @@ function verify(dualText,frameText,mode="all",report=()=>{}){
     }
     report({stage:"class",q,constants,norms,mixed});
   }
-  need(constants===21*orbit.length&&norms===constants*d&&mixed===norms*d,"coverage");
+  need(frameChecks===(f1-f0)*frame.length&&constants===(c1-c0)*orbit.length&&norms===constants*d&&mixed===norms*d,"coverage");
+  if(shard)return {status:"SHARD PASS (requires separately checked rank and orbit basis, and all shard ranges)",frameRange:[f0,f1],classRange:[c0,c1],frameChecks,constants,norms,mixed,basis:orbit};
   return {status:"COMPLETE SURVIVES",rank,equiv,orbit:orbit.length,conjugations:tried.size,frameChecks,constants,norms,mixed,bad2,bad4,good,classes:reps.length,target:1};
 }
 if (typeof module !== 'undefined' && require.main === module) {
   const fs = require('node:fs'), zlib = require('node:zlib');
   const read = p => (p.endsWith('.gz') ? zlib.gunzipSync(fs.readFileSync(p)) : fs.readFileSync(p)).toString('utf8');
-  const [dual, frame, mode='all'] = process.argv.slice(2);
+  const [dual, frame, mode='all', options='{}'] = process.argv.slice(2);
   if (!dual || !frame) throw Error('usage: node agent01_crown_dual_bridge.js dual.gz frame.gz [frame|orbit|core-frame|all]');
-  console.log(JSON.stringify(verify(read(dual),read(frame),mode,x=>console.log(JSON.stringify(x)))));
+  console.log(JSON.stringify(verify(read(dual),read(frame),mode,x=>console.log(JSON.stringify(x)),JSON.parse(options))));
 }
