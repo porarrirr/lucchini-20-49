@@ -1,4 +1,4 @@
-import Mathlib.GroupTheory.QuotientGroup.Basic
+import Mathlib.Algebra.Group.Subgroup.Ker
 
 namespace Lucchini
 
@@ -29,7 +29,7 @@ theorem witness_power_closure_le_ker_of_lift
       ∃ y : M, (y : G) ^ n = 1 ∧ f (y : G) = f x)
     (hdef : ∀ y : M, (y : G) ^ n = 1 → (y : G) ^ m = 1) :
     Subgroup.closure {z : G | ∃ x : G, x ^ n = 1 ∧ z = x ^ m} ≤ f.ker := by
-  apply Subgroup.closure_le.mpr
+  apply (Subgroup.closure_le f.ker).mpr
   rintro z ⟨x, hx, rfl⟩
   exact witness_power_mem_ker_of_lift f M n m hcover hdef x hx
 
