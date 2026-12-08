@@ -95,5 +95,20 @@ function replay240(dual, frame, mode="full") {
   result.orbitRank=queue.length;result.conjugations=tested.size;result.frameOrbitChecks=frameCount;result.constants=constants;result.norms=normCount;result.mixed=mixCount;result.orbit=queue;
   return result;
 }
+// Optional deterministic gzip/CRC reader for JS runtimes without Node's zlib.
+function gunzipPortable(s) {
+  const a=Uint8Array.fromBase64(s), out=new Uint8Array(new DataView(a.buffer,a.byteOffset+a.length-4,4).getUint32(0,true));
+  if(a[0]!==31||a[1]!==139||a[2]!==8||a[3]!==0)throw Error("unsupported gzip");
+  let p=10,b=0,n=0,k=0;
+  function get(m){while(n<m){b|=a[p++]<<n;n+=8}const v=b&((1<<m)-1);b>>>=m;n-=m;return v}
+  function huff(lens){let max=Math.max(...lens), c=new Uint32Array(max+1),next=new Uint32Array(max+1);for(const l of lens)if(l)c[l]++;for(let i=1;i<=max;i++)next[i]=(next[i-1]+c[i-1])<<1;let tab=new Uint32Array(1<<max);for(let i=0;i<lens.length;i++){let l=lens[i];if(!l)continue;let z=next[l]++,r=0;for(let j=0;j<l;j++)r=(r<<1)|((z>>j)&1);for(let j=r;j<tab.length;j+=1<<l)tab[j]=(i<<5)|l}return [max,tab]}
+  function sym(h){const [m,t]=h;while(n<m){b|=a[p++]<<n;n+=8}const x=t[b&((1<<m)-1)],l=x&31;if(!l)throw Error("bad Huffman");b>>>=l;n-=l;return x>>>5}
+  let final=0;
+  const lb=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],le=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],db=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],de=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  do{final=get(1);const type=get(2);if(type===0){get(n%8);const len=get(16);if((len^65535)!==get(16))throw Error("bad stored");for(let i=0;i<len;i++)out[k++]=get(8);continue}let hl,hd;if(type===1){hl=huff(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));hd=huff(Array(32).fill(5))}else if(type===2){let nl=get(5)+257,nd=get(5)+1,nc=get(4)+4,cl=Array(19).fill(0),ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];for(let i=0;i<nc;i++)cl[ord[i]]=get(3);const ch=huff(cl),ll=[];while(ll.length<nl+nd){let x=sym(ch);if(x<16)ll.push(x);else{let z=x===16?ll.at(-1):0,count=x===16?get(2)+3:x===17?get(3)+3:get(7)+11;while(count--)ll.push(z)}}hl=huff(ll.slice(0,nl));hd=huff(ll.slice(nl))}else throw Error("bad block");while(true){let x=sym(hl);if(x<256){out[k++]=x;continue}if(x===256)break;x-=257;let len=lb[x]+get(le[x]),d=sym(hd),dist=db[d]+get(de[d]);if(dist>k||k+len>out.length)throw Error("bad copy");for(let i=0;i<len;i++)out[k]=out[k++-dist]}}while(!final);
+  if(k!==out.length)throw Error("size mismatch");
+  let crc=~0;for(const v of out){crc^=v;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}if((~crc>>>0)!==new DataView(a.buffer,a.byteOffset+a.length-8,4).getUint32(0,true))throw Error("CRC mismatch");
+  let txt="";for(let i=0;i<out.length;i+=32768)txt+=String.fromCharCode(...out.subarray(i,i+32768));return txt
+}
 if(typeof module!=='undefined') module.exports=replay240;
 if(typeof require!=='undefined' && require.main===module){const fs=require('node:fs'),zlib=require('node:zlib');const [dual,frame,mode]=process.argv.slice(2);if(!dual||!frame)throw Error('usage: node agent05_exp240_replay.js sample.dual.gz frame.jsonl.gz [partial|full]');const read=p=>zlib.gunzipSync(fs.readFileSync(p)).toString('utf8');console.log(JSON.stringify(replay240(read(dual),read(frame),mode||'full'),null,2));}
