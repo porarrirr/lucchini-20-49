@@ -5,7 +5,7 @@
  * implementation can also run in a restricted JavaScript environment.
  */
 "use strict";
-function verify(dualText, frameText, report=console.log, mode="signature-all", suppliedOrbit=null) {
+function verify(dualText, _unusedFrame, report=console.log, mode="signature-all", suppliedOrbit=null) {
   const check=(v,msg)=>{if(!v)throw Error(msg)};
   const t0=Date.now(), say=(s)=>report(s+" ("+((Date.now()-t0)/1000).toFixed(2)+" s)");
   const det=(w)=>fm(w&3,w>>>6)^fm(w>>>2&3,w>>>4&3);
@@ -165,43 +165,6 @@ function verify(dualText, frameText, report=console.log, mode="signature-all", s
   say("PARITY ACTION: "+(3*n)+" original generators checked");
 
   if(mode==="preflight")return {n,d,bad2,bad4,reps};
-  function echelon(size){
-    const words=Math.ceil(size/32),piv=new Array(size),row=new Uint32Array(words);let rank=0;
-    function add(a,high){
-      for(let k=high;k>=0;k--)while(a[k]){
-        const p=k*32+31-Math.clz32(a[k]),r=piv[p];
-        if(!r){let sparse=[];for(let j=0;j<=k;j++)if(a[j])sparse.push(j,a[j]);
-          piv[p]=sparse.length<k+1?{s:Uint32Array.from(sparse)}:{d:a.slice(0,k+1)};
-          rank++;return true}
-        if(r.s){const s=r.s;for(let j=0;j<s.length;j+=2)a[s[j]]^=s[j+1]}
-        else{const z=r.d;for(let j=0;j<z.length;j++)a[j]^=z[j]}
-      }return false;
-    }
-    return {row,add,get rank(){return rank}};
-  }
-
-  function frameData(rankCheck=true){
-    const words=frameText.trim().split(/\r?\n/),rows=[],el=echelon(n);
-    check(words.length===n-d,"frame count");
-    for(let i=0;i<words.length;i++){
-      const w=JSON.parse(words[i]);check(Array.isArray(w)&&w.length>0,"bad frame word");
-      const v=walk(0,w);check(orderBad(q[v])>0,"nonforbidden frame word");
-      let row=[],hi=0;el.row.fill(0);
-      check(walk(0,w,4,(ed,sign)=>{const a=ci[ed];if(a>=0){row.push(sign*(a+1));el.row[a>>>5]^=1<<(a&31);hi=Math.max(hi,a>>>5)}})===0,"frame word not closed");
-      if(rankCheck)check(el.add(el.row,hi),"dependent frame row "+i);
-      rows.push(Int32Array.from(row));
-    }
-    if(rankCheck){check(el.rank===n-d,"frame rank");say("FRAME RANK: "+el.rank+" independent genuine fourth powers");}return rows;
-  }
-  function frameCheck(raw,rows){
-    const v=new Uint32Array(W);
-    for(let i=0;i<rows.length;i++){v.fill(0);let z=0;
-      for(const a of rows[i]){const p=(Math.abs(a)-1)*S;
-        z^=raw[p+Z]^(a<0?raw[p+J]:0)^dot(v,0,raw,p+W);
-        for(let k=0;k<W;k++)v[k]^=raw[p+k]}
-      check(z===0&&v.every(x=>x===0),"frame failure at "+i);
-    }
-  }
   function form(raw){const m=d*(d+1)/2,r=new Uint32Array(Math.ceil(m/32));
     function set(k){r[k>>>5]|=1<<(k&31)}
     for(let i=0;i<d;i++){const a=chosen[i]*S;if(raw[a+J])set(i);
@@ -209,21 +172,7 @@ function verify(dualText, frameText, report=console.log, mode="signature-all", s
         if(dot(raw,a,raw,b+W)^dot(raw,b,raw,a+W))set(d+i*(i-1)/2+j)}}
     return r;
   }
-  function orbitCheck(rows){
-    const el=echelon(d*(d+1)/2),orbit=[],visited=new Set();
-    function add(h){if(visited.has(h))return;visited.add(h);
-      const raw=rawImages(h);frameCheck(raw,rows);
-      const r=form(raw);if(el.add(r,r.length-1))orbit.push(h)}
-    add(e);for(let i=0;i<orbit.length;i++){
-      for(const g of gens)add(mul(orbit[i],g));
-      if((i+1)%10===0)say("ORBIT: "+(i+1)+" expanded, "+orbit.length+" rank, "+visited.size+" frame replays");
-    }
-    check(orbit.length>0,"zero orbit");
-    say("ORBIT COMPLETE: "+orbit.length+" rank, "+visited.size+" checked conjugations; "+(rows.length*visited.size)+" frame checks");
-    return orbit;
-  }
-
-  // Alternative exact frame-free criterion. Compute the scalar restriction
+  // Exact frame-free criterion. Compute the scalar restriction
   // of each conjugated map to D x Gamma(U), with normalized offsets.
   // A row on the whole space is determined by its quadratic form and the
   // values on generator i after removing its canonical retained word.
@@ -332,13 +281,12 @@ function verify(dualText, frameText, report=console.log, mode="signature-all", s
     say((from===0&&to===reps.length?"ALL FIBERS PASS: ":"FIBER BLOCK PASS ["+from+","+to+"): ")+constants+" constants, "+norms+" singles, "+pairs+" mixed checks");
     return {constants,norms,pairs};
   }
+  // Diagnostic staged replay; the caller must obtain orbit from the exact
+  // signature mode with this same input. CLI always runs the complete path.
   if(mode==="fibers"){const [orbit,from,to]=suppliedOrbit;check(Array.isArray(orbit)&&orbit[0]===e&&Number.isInteger(from)&&Number.isInteger(to)&&0<=from&&from<to&&to<=reps.length,"bad orbit or range");return fibers(orbit,from,to)}
-  if(mode==="rank"){frameData();return {rank:n-d};}
   if(mode==="signature"){return signatureOrbit();}
-  if(mode==="signature-all"){const orbit=signatureOrbit();return {orbit,...fibers(orbit)};}
-  const rows=frameData(mode!=="orbit-unchecked-rank"),orbit=orbitCheck(rows);
-  if(mode==="orbit"||mode==="orbit-unchecked-rank")return orbit;
-  return {orbit,...fibers(orbit)};
+  check(mode==="signature-all","unknown mode");
+  const orbit=signatureOrbit();return {orbit,...fibers(orbit)};
 }
 if(typeof module!=="undefined")module.exports=verify;
 if(typeof require!=="undefined"&&require.main===module){
