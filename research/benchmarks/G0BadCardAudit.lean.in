@@ -1,0 +1,63 @@
+import G0BadExponentAudit
+
+namespace Lucchini.G0BadCardAudit
+
+open G0BadExponentAudit G0BadAffine G0CandidateKernel G0SharedEndpoint G0Checked G0SharedData
+  G0FixedDirection G0StripedImage CrownG0Packing G0PackedCoordinate PackedBinaryRows
+  G0BadBlockSound G0ExtensionPresentation
+
+theorem root_shift (i : Fin 3) : shiftCols shifts (CrownF4.crownKey 1) i = 0 :=
+  (by decide +kernel : ∀ i : Fin 3, shiftCols shifts (CrownF4.crownKey 1) i = 0) i
+
+theorem root_center (i : Fin 35) : centerCols centers (CrownF4.crownKey 1) i = 2^i.val :=
+  (by decide +kernel : ∀ i : Fin 35, centerCols centers (CrownF4.crownKey 1) i = 2^i.val) i
+
+theorem root_map (k : RK) : F 1 k = k := by
+  apply BinaryCocycleGroup.ext
+  · rfl
+  · funext j
+    change (∑ i : Fin 35, k.central i *
+      bit ((centerCols centers (CrownF4.crownKey 1) i).testBit j.val)) +
+      (∑ i : Fin 3, k.base i * bit ((shiftCols shifts (CrownF4.crownKey 1) i).testBit j.val)) =
+      k.central j
+    simp only [root_shift, Nat.zero_testBit, show bit false = 0 by decide, mul_zero,
+      Finset.sum_const_zero,add_zero,root_center,Nat.testBit_two_pow]
+    rw [Finset.sum_eq_single j]
+    · simp only [decide_true,show bit true = 1 by decide,mul_one]
+    · intro i _ hij
+      have h : i.val ≠ j.val := fun ee => hij (Fin.ext ee)
+      simp [h]
+    · simp
+
+def kernelCoordinates : RK ≃ (V × Z) where
+  toFun x := (x.base,x.central)
+  invFun y := ⟨y.1,y.2⟩
+  left_inv x := by cases x; rfl
+  right_inv x := by cases x; rfl
+
+theorem cardK : Nat.card RK = 2^38 := by
+  have hz : Nat.card (ZMod 2) = 2 := by
+    rw [Nat.card_eq_fintype_card,ZMod.card]
+  rw [Nat.card_congr kernelCoordinates,Nat.card_prod,Nat.card_fun,Nat.card_fun,
+    hz,Nat.card_fin,Nat.card_fin]
+  decide
+
+theorem cardKernel : Nat.card pi.ker = 2^38 := by
+  rw [show pi.ker = (embedBase F).range.subgroupOf (Ext F (L table)) from G0KernelVerified.kernel]
+  have hb : (embedBase F).range ≤ Ext F (L table) :=
+    base_le_candidate _ _ _ _
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hb).toEquiv]
+  have he := Nat.card_congr (Equiv.ofInjective (embedBase F) (embedBase_injective F root_map))
+  have hr : Nat.card RK = Nat.card (embedBase F).range := he
+  rw [← hr,cardK]
+
+theorem cardModel : Nat.card GroupModel = 15*2^48 := by
+  have hc : Nat.card CrownF4.Q = 15360 := by
+    rw [Nat.card_eq_fintype_card]
+    exact CrownF4.card_crown
+  have hs : Function.Surjective pi := project_surjective F (L table) (marked_right table)
+  rw [← Subgroup.card_ker_mul_card_of_surjective hs,cardKernel,hc]
+  decide
+
+#print axioms cardModel
+end Lucchini.G0BadCardAudit

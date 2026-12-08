@@ -83,3 +83,18 @@ compiled artifacts. SHA256:
 
 Use the generator instructions instead if you want to rebuild the exact
 source tables from the original portable export before checking Lean.
+
+### Explicit size and exponent
+
+Two supplementary Lean audit modules for the generated proof check that
+the constructed finite group has exponent exactly 120 and cardinality
+`15 * 2^48`. At the identity crown vertex the checked coordinate map is
+the identity, so the embedded kernel has precisely `2^38` elements;
+the quotient has size 15,360. These audits were separately compiled
+against the generated proof using Lean 4.36.0 and only standard axioms.
+
+After running the sharded replay (with its two output paths), copy the
+`G0BadExponentAudit.lean.in` and `G0BadCardAudit.lean.in` files to
+`/tmp/g0-final` without the final `.in`. Then, from the project root:
+
+    lake env bash -c 'export LEAN_PATH="/tmp/g0-final:/tmp/g0-shared:$LEAN_PATH"; cd /tmp/g0-final; lean -o G0BadExponentAudit.olean G0BadExponentAudit.lean && lean G0BadCardAudit.lean'
