@@ -135,6 +135,14 @@ function selftest(){
  try{verify96(C,{claim:"nonmember",dimension:n-1,labels:labels.map((x,i)=>i===n-1?"0":x),words:[],functional:"1"})}catch(e){rejected++}
  try{verify96(C,{claim:"nonmember",dimension:n,labels,words:[[3]],functional:"1"})}catch(e){rejected++}
  assert(rejected===3,"negative tests");
+ const t=lambda(C,[3,3,3,3]);const ti=[...t.keys()][0];assert(t.get(ti)===2);
+ assert(verify74(C,{claim:"nonmember",functional:[[ti,1]]}).claim==="nonmember");
+ const bad=cover({...Q,good:()=>false});
+ assert(verify74(bad,{claim:"member",terms:[{word:[3],coefficient:1}]}).claim==="member");
+ assert(verify96(bad,{claim:"member",dimension:n,labels,words:[[3]],use:[0]}).claim==="member");
+ try{verify96(bad,{claim:"nonmember",dimension:n,labels,words:[],functional:(1n<<BigInt(n+C.edges.indexOf(5))).toString(16)});throw Error("unexpected acceptance")}catch(e){assert(e.message==="missing forbidden sample","coverage regression");rejected++}
+ try{verify74(bad,{claim:"nonmember",functional:[[ti,1]]});throw Error("unexpected acceptance")}catch(e){assert(e.message==="functional fails on forbidden sample","mod4 coverage regression");rejected++}
+
  for(let d=1;d<=5;d++)for(let a=0;a<(1<<d);a++)for(let b=0;b<(1<<d);b++){
    let z=BigInt(a&b),k=d;for(let i=0;i<d;i++)for(let j=i+1;j<d;j++,k++)if((a>>j&1)&&(b>>i&1))z|=1n<<BigInt(k);
    assert(z===qcollect(d,BigInt(a),BigInt(b)),"collector");
