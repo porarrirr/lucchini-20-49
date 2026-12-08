@@ -83,6 +83,19 @@ For W=V^t and W0 a nonzero H-invariant direct sum of copies of a nonzero irreduc
 
 The two-involution comparison is a useful alternative to the abelian computation in the nonfaithful branch. It also shows why the H-component conditions matter: comparison with h alone, without vh, does not force the central correction to have small order. The companion check includes a nonabelian C in which this correction has order four and the vh test detects it.
 
+### Prime-order norm comparison
+
+The two-involution argument has a variant for any prime p, under the stronger pointwise fixed-vector hypothesis. Retain the same descent and assumptions with m=p^(a-1), a>=2, W0 elementary abelian p, every v in W0 fixed by some h in H of order p, and all p-elements over U, W0, or with nonidentity H component forbidden. In particular exp(A)<=m. In G'=C semidirect B, fix v and such an h; they commute. For c in C set
+
+    z_i=(beta_(v^i)(c)c^-1)^(m/p) in A[p],  0<=i<p,
+    T_j=prod_(0<=i<p) beta_h^(ji)(z_i),       0<=j<p.
+
+Here z_0=1. All z_i are central in C. For j!=0, both h^j and v h^j have order p and nonidentity H component. Compare their m-th powers for the same c by the length-p norm formula. The i-th norm factors differ by the central element beta_h^(ji)(beta_(v^i)(c)c^-1), since beta_v and beta_h commute. The two powers being one implies T_j=1 for every j!=0. In A[p] let N_h(z)=prod_(0<=j<p) beta_h^j(z). As multiplication by i!=0 permutes Z/p,
+
+    prod_(0<=j<p) T_j = prod_(1<=i<p) N_h(z_i) = N_h(T_0).
+
+Therefore T_0=N_h(T_0); but N_h^2(z)=N_h(z)^p=1 on A[p], hence T_0=1. Consequently (c,v)^m=c^m T_0=1, contradicting the surviving maximal witness. This yields the same faithful-outer-action conclusion whenever the pointwise fixed-vector condition holds (e.g. on a single natural SL2(F_q) copy in defining characteristic, using a transvection fixing a given vector). For odd p we have not justified replacing pointwise coverage by spanning of fixed spaces; the characteristic-two argument above does justify spanning.
+
 ## 5. Verification and handoff
 
 The companion exact arithmetic check tests the semidirect power comparison fiber by fiber in explicitly constructed groups; it is not a search for 20.49 counterexamples or an enumeration of local obstructions. The examples do not satisfy the full local condition (L). See the companion source and execution report in the PR.
