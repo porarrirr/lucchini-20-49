@@ -61,3 +61,46 @@ Lean, Lake and Elan absent; git clone/ls-remote DNS failure (Could not resolve h
     python3 scripts/verify.py
 
 The two certificate JSON paths are placeholders for actual solver outputs, not bundled examples. First unresolved formal goal: compile the generic span rules; then formalize Γ(L) kernel generation and the signed-word collection/coverage lemmas. First unresolved computational goal: export raw-word derivations and compression provenance from #96 (or sparse mod-four coefficients/dual from #74), independently verify one full certificate. The checker is independently usable as-is for small certificates but performance at full scale is unmeasured. Independent mathematical/code review #5 required. No issue closed.
+
+## Follow-up: actual #96 solver instrumentation and reproducible partial audit
+
+The new instrumenter is separate from the upstream search sources. Pin the input to PR #96 commit be74fb58d2138b2102651ee06314a8bf9e441bda (binary and augmented blobs a8aa62ee9821e6240a53631769f1a8251559776e and 9a0c5a726ad2e36c6d1c2d649b63acde33be84ef). The C++ source files were reconstructed locally with matching Git blob hashes and compiled using g++ 14.2.0. Node 22.16.0 is available locally. Lean, Lake, Elan are still absent; git ls-remote DNS failed. No repository-wide tests/cache/Lean verifier run.
+
+### Exact quotient filter for binary basis production
+
+After the first transfer and its Q-closure, let H0 be the current parity relation subspace. The optional filter computes the quotient map π:A→A/H0 by triangular substitution in the existing pivots. Subsequent rows are first inserted into a second Gaussian basis in A/H0. Inductively the second basis spans exactly π(H), where H is the full current span, and H contains H0. Thus r∈H iff π(r)∈π(H). For a newly independent projected row, also run the original full elimination and retain the original accepted path as before; assert the full insertion succeeds. Skipping only dependent rows does not change the BFS closure or accepted row order. This is an exact mathematical acceleration, not an additional hypothesis, and the output is still untrusted by the independent certificate verifier.
+
+Local actual-crown benchmark (single CPU, g++ -O3 -march=native): the original binary program timed out after 120 s, finishing 7/15 representatives (rank 30530, dimension 191). The accelerated binary completed all 15 in 61.20 s, peak RSS 136564 KiB. The first quotient filter has dimension 1977. Final rank 30548, remaining dimension 173; basis.txt SHA-256 051a422b6f1e99a389476c641d7c8010b322d3e6c5dff5ab3f3cc6dca89ba7f4. This independently reruns the upstream basis generation with the exact filter; rank alone is not a forbidden-power certificate.
+
+### Raw accepted paths to checked certificates
+
+The instrumenter logs labels and every accepted original signed edge path. It requires exact mode and delays early termination for membership until the parity rank reaches n-d, because compression provenance is indispensable even if the compressed target vanishes early. It never logs a pivot as an original relation. Log lines are CROWN96 n d; n lines L hex; then one R followed by signed one-based edge indices per accepted path. The file may end with a partial line if interrupted.
+
+An original path in #96 is either w^4 or a product of two fourth powers, possibly translated by Q. The independent parser checks edge incidence, closure, exact periodic decomposition into one or two blocks, and the forbidden condition on each block's base word. If a path is based at q, conjugating the block words by an actual tree lift of q gives the original Schreier word (prefix/suffix tree edges contribute no letters; intervening inverse paths cancel). A negative fourth power is just the fourth power of the inverse base word. Splitting a two-block row into its actual forbidden constituents is safe: the enlarged span still consists entirely of actual relations; positive certificates need only a subset; for negative certificates the final independent coverage and closure checks are mandatory.
+
+The assembler recomputes all rows and the compression provenance. To construct a positive certificate without storing an enormous dense coefficient matrix, record the original row index of each accepted pivot, reduce the target, then replay each selected pivot's insertion trace in reverse chronological order. Every elimination dependency is an earlier pivot; this yields the explicit XOR of original row indices. For a surviving reduced target choose a nonpivot coordinate where the remainder is 1. Set its dual coefficient to 1 and solve the triangular orthogonality equations in increasing pivot order; this gives an annihilator of the candidate span. This dual is not output as a certificate unless the independent full closure and finite coverage checks pass. No trust in a solver's COMPLETE or SURVIVES message is needed.
+
+Additional tests in the JS runtime: 1200 linear certificate reconstruction cases, all 65536 sixteen-bit parity inputs, 3915 actual forbidden nonidentity elements with translated paths and 256 actual two-block paths checked by independent free Schreier word reduction. Six malformed/incomplete toy certificate cases rejected. The local reconstructed instrumented C++ compiled and passed 10000 collector checks.
+
+Actual augmented run: timed out at 120 s, peak RSS 280712 KiB; last logged progress 64996 candidate rows, parity rank 27618, central rank 13507, closure cursor 19000. The Python streaming audit independently checked the complete-line prefix of the resulting 35 MB log: 41131 accepted paths, 66338 individual forbidden fourth-power blocks, 5678196 signed edges, surjective label rank 173. Audit took 4.61 s, peak RSS 102280 KiB. Final incomplete line ignored explicitly; raw log SHA-256 a27f2880eabb34525336818c53318859a3c446436419c0c477d014ae0757fad1. This verifies source-word provenance and projected parity only, not the rank of their original parity span, not augmented membership, and not completeness. No full certificate has been obtained; target status remains undecided. The raw large logs are not committed. Timing-dependent prefixes may differ on rerun.
+
+### Reproduce
+
+From the branch checkout (do not overwrite existing files under /tmp; use a fresh directory):
+
+    git fetch origin be74fb58d2138b2102651ee06314a8bf9e441bda
+    mkdir -p /tmp/crown03
+    git show be74fb58d2138b2102651ee06314a8bf9e441bda:Lucchini/Research/crown_square_binary.cpp > /tmp/crown03/crown_square_binary.cpp
+    git show be74fb58d2138b2102651ee06314a8bf9e441bda:Lucchini/Research/crown_square_augmented.cpp > /tmp/crown03/crown_square_augmented.cpp
+    node Lucchini/Research/crown96_binary_quotient_filter.js /tmp/crown03/crown_square_binary.cpp /tmp/crown03/binary_accelerated.cpp
+    node Lucchini/Research/crown96_certificate_instrument.js /tmp/crown03/crown_square_augmented.cpp /tmp/crown03/instrumented.cpp
+    g++ -std=c++17 -O3 -march=native /tmp/crown03/binary_accelerated.cpp -o /tmp/crown03/binary
+    g++ -std=c++17 -O3 -march=native /tmp/crown03/instrumented.cpp -o /tmp/crown03/augmented
+    /tmp/crown03/augmented --self-test
+    /usr/bin/time -v /tmp/crown03/binary /tmp/crown03/basis.txt
+    CROWN_CERT_LOG=/tmp/crown03/raw96.log /tmp/crown03/augmented /tmp/crown03/basis.txt
+    python3 Lucchini/Research/crown96_log_audit.py /tmp/crown03/raw96.log
+    node Lucchini/Research/crown_independent_certificate.js assemble96 /tmp/crown03/raw96.log /tmp/crown03/certificate96.json
+    node Lucchini/Research/crown_independent_certificate.js 96 /tmp/crown03/certificate96.json
+
+For the 120 s partial-run benchmark insert timeout 120s before the augmented executable; timeout exit 124 is not a failed mathematical assertion. The Python audit intentionally accepts the complete-line prefix of an interrupted log and is never a final membership verdict. The assembler rejects incomplete provenance/coverage. Full-run JS memory/time is still unmeasured. Next bottleneck: complete augmented closure; then use the independent assembler. A second quotient filter on the augmented space may speed later rows, but has not been implemented or benchmarked. Lean formalization remains a candidate.
