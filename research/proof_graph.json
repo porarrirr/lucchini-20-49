@@ -16,6 +16,14 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "bounded-class-padic-exponent-stabilization": {
+      "title": "冪零類を固定した核の指数パラメータの有限化",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "[BCH 格子による証明候補](research/strategies/bounded-class-padic-exponent-stabilization.md)",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
