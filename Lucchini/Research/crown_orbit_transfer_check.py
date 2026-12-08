@@ -5,7 +5,7 @@ import random
 import time
 import itertools
 
-def run(mode, limit, seed):
+def run(mode, limit, seed, use_dual=False):
     def fm(a,b):
         r=0
         while b:
@@ -113,7 +113,20 @@ def run(mode, limit, seed):
         if not s and not good(q):bad2.append(q)
         elif s and mul(s,s)==0:bad4.append(q)
     rng=random.Random(seed);rng.shuffle(bad4);rng.shuffle(bad2)
-    def process(q,order):
+    def dual():
+        # Character to Z/4 separating the even target from current span.
+        rem=reduce2(target)
+        if not rem:return None
+        c=rem&-rem
+        for k,b in sorted(even.items(),reverse=True):
+            if (b&c).bit_count()%2:c^=1<<k
+        assert (c&target).bit_count()%2==1
+        d=0
+        for k,(a,b) in sorted(odd.items(),reverse=True):
+            x=(a&c).bit_count();assert x%2==0
+            if (x//2+(b&c).bit_count()+(a&d).bit_count())%2:d^=1<<k
+        return c,d
+    def process(q,order,f=None):
         orb=[-1]*n;reps=[];members=[]
         for x in range(n):
             if orb[x]>=0:continue
@@ -133,8 +146,12 @@ def run(mode, limit, seed):
             for j,y in enumerate(rt[reps[i]]):
                 k=orb[y];v=add(path[i],(edge(i,j),0))
                 if path[k] is None:path[k]=v;queue.append(k)
-                elif order==4:push(add(v,neg(path[k])))
-                else:push2(v[0]^path[k][0])
+                elif order==4:
+                    a,b=add(v,neg(path[k]))
+                    if f is None or ((a&f[0]).bit_count()+2*((b&f[0]).bit_count()+(a&f[1]).bit_count()))%4:push((a,b))
+                else:
+                    a=v[0]^path[k][0]
+                    if f is None or (a&f[0]).bit_count()%2:push2(a)
         assert len(queue)==r
     print('mode',mode,'n',n,'gens',gens,'rank',m,'bad4',len(bad4),'bad2',len(bad2),flush=True)
     start=time.monotonic();count=0
@@ -144,7 +161,22 @@ def run(mode, limit, seed):
         killed=not reduce2(target)
         if count<=10 or count%10==0 or killed:print('count',count,'q',q,'order',order,'odd',len(odd),'even',len(even),'killed',killed,'sec',round(time.monotonic()-start,2),flush=True)
         if killed:break
-        if limit and count>=limit:break
+        if (limit or (6 if use_dual else 0)) and count>=(limit or 6):break
+    if use_dual and reduce2(target):
+        for sweep in range(100):
+            changed=0;f=dual()
+            for i,(q,order) in enumerate(seq):
+                old=(len(odd),len(even));process(q,order,f)
+                new=(len(odd),len(even))
+                if new!=old:
+                    changed+=1;f=dual()
+                    print('sweep',sweep,'qindex',i,'q',q,'odd',new[0],'even',new[1],'killed',f is None,'sec',round(time.monotonic()-start,2),flush=True)
+                    if f is None:break
+                elif i%100==0:print('scan',sweep,i,'sec',round(time.monotonic()-start,2),flush=True)
+            if f is None:print('KILLED',flush=True);return
+            if not changed:
+                print('FULL SURVIVAL certificate',hex(f[0]),hex(f[1]),flush=True);return
+        print('NOT DECIDED',flush=True);return
     print('DONE killed',not reduce2(target),'processed',count,'total',len(seq),'seconds',time.monotonic()-start,flush=True)
 
 if __name__=='__main__':
@@ -152,5 +184,6 @@ if __name__=='__main__':
     p.add_argument('--mode',choices=['full','global','s3','a4'],default='global')
     p.add_argument('--limit',type=int,default=0)
     p.add_argument('--seed',type=int,default=42)
+    p.add_argument('--dual',action='store_true')
     a=p.parse_args()
-    run(a.mode,a.limit,a.seed)
+    run(a.mode,a.limit,a.seed,a.dual)
