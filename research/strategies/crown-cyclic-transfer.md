@@ -50,3 +50,53 @@ Verification: not run for Lean/Lake and repository tests (no Lean/Lake/Elan/GAP 
     python3 scripts/verify.py
 
 First unresolved goal: determine z^4 membership in the global transfer submodule, then review PR #19's mathematical criterion independently before claiming a counterexample.
+
+## Completed global calculation (update)
+
+The earlier global-incomplete statement above has been superseded. We implemented the unit-pivot compression described there, and independently reran the full local calculation with a different relation order. The local result remained SURVIVES odd=5714 even=6138.
+
+For global Q, the new program stopped with a zero target after processing just 96 BAD cyclic subgroups of order 4 (seed 42). A second run, changing the fixed shuffle seed to 43, stopped after 92 BAD cyclic subgroups of order 4, again with zero target. No order-2 cyclic subgroup relations were required in either global run. Thus the global transfer submodule contains z^4 even using only order-4 BAD images. This is an exclusion result, not a counterexample. It has two reproducible exact runs using the same compressed algorithm, not an independent formal checker.
+
+Input header: 15360 3 30721 148 2115 (315 BAD order-2 cyclic subgroups, 1800 BAD order-4 cyclic subgroups). Seed 42 compression history and final output:
+
+    compressed 30721 -> 11762 even=2
+    compressed 11762 -> 3190 even=788
+    compressed 3190 -> 1380 even=574
+    compressed 1380 -> 660 even=395
+    compressed 660 -> 327 even=255
+    KILLED 304 4 96 odd=154 even=320
+
+Seed 43 final output:
+
+    KILLED 3425 4 92 odd=128 even=295
+
+The final odd/even ranks here refer to the compressed coordinate space, not the full relation module. Source blob SHA values checked against local executed files: 9e79b852f294a3495ef2b2514ebc5a52ac8e1111 and 2b3c06f640cdef41b86f50067e182122212ae785. Reproduce from repository root with Python 3.13.5 and g++ 14.2.0:
+
+    g++ -O3 -march=native -std=c++17 Lucchini/Research/crown_transfer_compress.cpp -o /tmp/crown_comp
+    python3 Lucchini/Research/crown_transfer_input_mixed.py sylow | /tmp/crown_comp
+    python3 Lucchini/Research/crown_transfer_input_mixed.py global > /tmp/crown-global.input
+    /tmp/crown_comp < /tmp/crown-global.input
+    sed 's/Random(42)/Random(43)/' Lucchini/Research/crown_transfer_input_mixed.py > /tmp/crown-seed43.py
+    python3 /tmp/crown-seed43.py global > /tmp/crown-global-43.input
+    /tmp/crown_comp < /tmp/crown-global-43.input
+
+The actual global runs streamed input directly and the producer could receive BrokenPipe when the consumer stopped early; the file-based commands above avoid that and supply the same rows. The result is monotone: a zero membership residue using a subset proves membership in the full relation submodule. No inference from an unprocessed row or a timeout.
+
+Compression correctness: write each normalized odd-pivot relation as e_i + sum_{j>i} l_ij e_j + 2 sum_j h_ij e_j=0, with l,h binary and h_ii=0. The unit-pivot block is triangular with diagonal one modulo 2 and hence invertible modulo 4. Quotient by the odd rows alone is free on the nonpivot coordinates. Compute the binary projections of all e_i in descending order using the l coefficients. Then compute their mod-4 projections in descending order using the l coefficients and twice the already computed binary projections for all h coefficients (including earlier indices). This gives the unique quotient map. Project the even basis, each original edge coordinate and the target through it, and continue. The implementation asserts that the new even rank equals old even rank minus old odd rank, and that the computed mod-4 images have the precomputed parities. Exactness does not require any random assumption; the shuffle only chooses the order of testing.
+
+## Stronger mathematical consequence for arbitrary kernels
+
+The calculation eliminates abelian kernels of any exponent (not merely abelian 2-kernels of exponent 4) for exponent-minimal G surjecting onto this Q. More generally it imposes a commutator obstruction on an arbitrary kernel.
+
+Let G be a finite exponent-minimal group with epimorphism pi:G->Q and K=ker pi. Write 2^a for the 2-part of exp G. Then a>=3: Q has exponent 4 at 2, and if a=2 the preimage of V x 0 semidirect H is a proper exponent-full subgroup. Indeed this subgroup contains a lift with 2-part order 4, and every odd prime-power element of G has quotient image conjugate into H, by Schur-Zassenhaus applied to the cyclic image modulo the normal 2-group W. Conjugation lifts along pi. This contradicts exponent-minimality.
+
+Every element x of order 2^a projects to GOOD: write pi(x)=(v1,v2;h). If the two classes of v1,v2 in V/(h-1)V are dependent, a nonzero F4-linear coordinate combination maps Q onto V semidirect H and sends pi(x) into a conjugate of H. The preimage of that complement is proper and contains x and a conjugate of each odd prime-power witness, contradiction. If h!=1, the quotient V/(h-1)V has dimension at most one, forcing dependence; if h=1, dependence is exactly failure to be a basis pair. Thus every maximal 2-power witness projects to a basis pair in W.
+
+Use the GL2(F4) automorphism mixing the two crown coordinates to arrange pi(x)=z. Choose lifts of the two fixed H generators; map the rank-3 free group F to G using these lifts and x. Surjectivity onto G is not needed; its image projects onto Q, and the relation subgroup R maps into K.
+
+The computed membership z^4 in B in R/([R,R]R^4) states, integrally, that z^4 modulo [R,R] is a product of fourth powers of words f with BAD image and of fourth powers of elements of R. Map to K_ab=K/[K,K], and raise the relation there to 2^(a-3). This is legitimate because every term is in K (all BAD images have order dividing 4). The resulting class of x^(2^(a-1)) is a product of classes of f^(2^(a-1)) and r^(2^(a-1)). Each factor has odd order: otherwise f or r would have a 2-part of order 2^a; its 2-primary power would project to a BAD image (odd powers preserve BAD status), contradicting the maximal-witness condition. Consequently the right-hand side has odd order in the abelian group K_ab, whereas x^(2^(a-1)) has order 2. The only possibility is
+
+    x^(2^(a-1)) belongs to [K,K].
+
+In particular [K,K] has even order. This excludes all abelian kernels, and all kernels with odd-order commutator subgroup, for this particular crown. It does not exclude nonabelian kernels with an involution in the commutator subgroup. The calculation itself is not Lean-checked; this strengthened deduction is also a paper proof candidate. No change to the selected route. Next mathematical obligation: control the order-two top witness in the derived subgroup of a nonabelian kernel, or repeat the transfer criterion for other critical crowns. A checkable Lean certificate for the zero membership and independent mathematical review are needed before integrating.
+
