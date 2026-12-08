@@ -57,3 +57,7 @@ norms, and 12,570,180 mixed tests. The extension has kernel of order
 The normalization theorem and the reason these tests suffice are in
 [the same proof](../../strategies/crown-transfer-word-lift.md).
 Only the scalar dual has changed. This is not a Lean proof.
+
+An optional [central quotient replay](../../strategies/crown-central-quotient.md)
+shrinks the rank-20 candidate further while retaining the same marked
+fourth power and forbidden identities.
