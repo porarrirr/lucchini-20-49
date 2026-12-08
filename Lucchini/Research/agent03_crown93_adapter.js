@@ -2,7 +2,8 @@
 const api = require('./agent03_power_certificates.js');
 const A = (function adapterModule(api){
   const ok=(b,msg)=>{if(!b)throw Error(msg||"invalid dual certificate")};
-  const parity=x=>{x^=x>>128n;x^=x>>64n;x^=x>>32n;x^=x>>16n;x^=x>>8n;x^=x>>4n;x^=x>>2n;x^=x>>1n;return Number(x&1n)};
+  const p16=new Uint8Array(65536);for(let i=1;i<65536;i++)p16[i]=p16[i>>1]^(i&1);
+  const parity=x=>{x^=x>>128n;x^=x>>64n;x^=x>>32n;x^=x>>16n;return p16[Number(x&65535n)]};
   const bitlen=x=>{if(!x)return 0;const h=x.toString(16);return 4*(h.length-1)+Math.floor(Math.log2(parseInt(h[0],16)))+1};
   function parseDual(text,n){
     const lines=text.trim().split(/\r?\n/),header=lines[0].trim().split(/\s+/);
@@ -13,14 +14,16 @@ const A = (function adapterModule(api){
     const cross=lines.slice(2,d+2).map(s=>decode(s.trim().split(/\s+/)));
     ok(bitlen(square)<=d&&cross.every((v,i)=>bitlen(v)<=i),"invalid bilinear form");
     const col=Array.from({length:d},(_,j)=>{let x=(square>>BigInt(j)&1n)<<BigInt(j);for(let i=j+1;i<d;i++)if(cross[i]>>BigInt(j)&1n)x|=1n<<BigInt(i);return x});
-    const tab=Array.from({length:Math.ceil(d/8)},(_,j)=>Array.from({length:256},(_,k)=>{let v=0n;for(let i=0;i<8;i++)if(k>>i&1&&j*8+i<d)v^=col[j*8+i];return v}));
-    const mask=v=>{let x=0n,i=0;while(v){x^=tab[i++][Number(v&255n)];v>>=8n}return x};
+    const table=columns=>Array.from({length:Math.ceil(d/8)},(_,j)=>Array.from({length:256},(_,k)=>{let v=0n;for(let i=0;i<8;i++)if(k>>i&1&&j*8+i<d)v^=columns[j*8+i];return v}));
+    const evalTable=(tab,v)=>{let x=0n,i=0;while(v){x^=tab[i++][Number(v&255n)];v>>=8n}return x};
+    const tab=table(col),polarTab=table(col.map((c,i)=>c^cross[i]^((square>>BigInt(i)&1n)<<BigInt(i))));
+    const mask=v=>evalTable(tab,v),polarMask=v=>evalTable(polarTab,v);
     const make=(v,z)=>[v,z,mask(v)];
     const labels=lines.slice(d+2).map(s=>{const [z,...words]=s.trim().split(/\s+/),v=decode(words);ok((z==="0"||z==="1")&&bitlen(v)<=d,"invalid label");return make(v,Number(z))});
     const one=[0n,0,0n],mul=(a,b)=>[a[0]^b[0],a[1]^b[1]^parity(a[0]&b[2]),a[2]^b[2]],inv=a=>[a[0],a[1]^parity(a[0]&a[2]),a[2]];
     const inverseLabels=labels.map(inv);
     const evaluate=w=>{let v=0n,z=0,m=0n;for(const a of w){const b=(a>0?labels:inverseLabels)[Math.abs(a)-1];ok(b,"invalid chord");z^=b[1]^parity(v&b[2]);v^=b[0];m^=b[2]}return [v,z,m]};
-    return {d,one,make,mul,inv,evaluate,labels};
+    return {d,one,make,mul,inv,evaluate,labels,polarMask,parity};
   }
   const zero=a=>a[0]===0n&&a[1]===0,pow4=w=>w.concat(w,w,w);
   function audit(G,K,frameText,rankCheck=true){
