@@ -49,7 +49,7 @@ Let W=M_2(F_q) additively, Q=W semidirect H with H acting by left multiplication
 By the independent candidate #61, under exactly these assumptions every lift of a nonidentity involution of the embedded H has order m. (Its proof uses the checked 64-relator certificate for the split S3 restriction; this application is conditional on that mathematical/computational result.) In particular no involution lifts to an involution. Applying Section 1 to the preimage of H yields:
 
 * A=[K,H] must contain a trivial F2H composition factor despite [A,H]=A. This excludes all kernels with no trivial composition factor below the maximal trivial quotient, not only kernels with trivial H action.
-* For every f>=3, |K|>=2^(2f+1). For f=3 this is 128. If the exponent-four compressed kernel has nontrivial H action on 2K, then |K|>=2^(4f+1), or 8192 at f=3.
+* Compress to exponent-four kernel as in #42/#56. For every bad involution b, comparing the fourth powers of y and ky gives 2(1+b)k=0. Bad involutions generate Q, so 2K is central (as already proved in #42 for F4; the same proof works here). Hence A=[K,H] lies in K[2], while 2K is nonzero since a good witness has order eight. Thus |K|=|K[2]| |2K|>=2^(2f+2), or 256 for f=3. More generally the lower bound is 2^(2f+1+r) if r=dim_F2(2K). The nontrivial action on 2K refinement in Section 1 is a general H-extension statement, **not** applicable after selective exponent-four compression.
 * More precisely, for every b of order two, A^b/(1+b)A must be nonzero. This is a screening test on a proposed module, rather than a full global extension search.
 
 This is uniform in f, including all odd prime degrees left by #56. It does not assert that the original conjecture reduces to this branch, or that this branch is excluded without the stated module condition. The result is compatible with #62's local S3 constructions (f=1). No need to assume W acts trivially on K, and no claims about class-two nonabelian kernels are made.
@@ -58,17 +58,47 @@ This is uniform in f, including all odd prime degrees left by #56. It does not a
 
 The stronger claim that every abelian-kernel extension of SL2(8) has an involution lift is false. Let C=<b> be an involution subgroup, and embed H in the permutational wreath product C wr Sym(H/C) by the usual coset-label construction. Pull back the epimorphism C4 wr Sym(H/C) -> C2 wr Sym(H/C) along this embedding. The resulting E -> H has elementary abelian kernel C2^[H:C]. Each involution h fixes a coset rC with r^-1 h r=b, because all involutions are conjugate. Every lift has an odd C4 label on that slot, so its square is nonidentity, and its fourth power is identity (the square belongs to the elementary abelian kernel). Thus no involution lifts. This is an explicit group construction, not a counterexample to Lucchini 20.49 or a selective crown extension: no translation witness is present. The numerical check below verifies the fixed coset mechanism on all 63 involutions of SL2(8). In particular, perfectness of H alone is insufficient for the lifting argument.
 
+## 3a. Sharp boundary for the H-only lifting route, including exponent four
+
+The lower bound 2^(2f+2) for the compressed K cannot be improved using only H, perfectness, centrality of 2K, and the absence of involution lifts. In fact, for every f>=3 construct an H-extension with all these conditions and exactly that kernel size. It is NOT a selective crown extension.
+
+Write V=F_q^2, z=(1,0,0), and A=F2 direct_sum V with H action
+
+    h(t,v)=(t+Q0(hv)+Q0(v), hv),    Q0(x,y)=Tr(x*y).
+
+The difference is F2-linear since the polar form Tr(det) is H-invariant. It is a genuine action by the telescoping identity. The sequence F2 z -> A -> V is nonsplit: a linear invariant complement would give an H-invariant quadratic form Q0+ell on V with nonzero polar form. H is transitive on V minus zero, so this contradicts the constant-on-nonzero quadratic argument in Step A (dimension 2f>=3). V is irreducible over F2 because of the same transitivity. Thus [A,H]=A: its projection onto V is onto, and a proper subgroup with this property would be an invariant complement. A has size 2^(2f+1).
+
+For U={u_s:s in F_q}, the action on A is
+
+    u_s(t,x,y)=(t+Tr(s*y^2), x+s*y, y).
+
+For s!=0, A^{u_s} consists of (t,x,0). The functional L_s(t,x,0)=t+Tr(x^2/s) has kernel precisely (1+u_s)A: the norm image consists of (Tr(s*y^2),s*y,0) and has F2 dimension f. Let alpha in F_q have Tr(alpha)=1. Define on U
+
+    d(u_s)=(0,alpha*sqrt(s),0),
+    c(u_s,u_t)=(0,alpha*(s*t)^(1/4),0).
+
+All roots are the unique finite-field roots. The values lie in A^U. The function d is additive, and c is F2-bilinear, so these are normalized 1- and 2-cocycles on U. They are torus-equivariant: conjugation by diag(a,a^-1) takes s to a^2*s and acts on A^U by (t,x,0)->(t,a*x,0). Thus d and c extend to cocycles on B=U semidirect T (extend d by zero on T; for c take the semidirect product of its U-extension with the torus action, which exists by equivariance).
+
+The restriction H^n(H,A)->H^n(B,A) is surjective for n>0. Indeed the Bruhat decomposition has two B double cosets with nonidentity intersection B cap wBw^-1=T of odd order. The restriction-corestriction Mackey formula gives res_B^H cor_B^H=id: the other double-coset term factors through H^n(T,A)=0 by odd-order averaging. Choose global classes [D] in H^1(H,A), [C] in H^2(H,A) restricting to [d],[c]. This is an existence argument using standard finite group cohomology (restriction, corestriction and Mackey), not an assumption of a global cocycle formula.
+
+Construct the abelian group K from A and a generator k of order four with 2k=z (central product with C4). Extend the H action by h(k)=k+D(h), where D is a representative 1-cocycle. This is compatible with 2k=z since A has exponent two and z is fixed, and the cocycle identity makes it an action. Then |K|=2^(2f+2), K[2]=A, 2K=<z> is central and [K,H]=A. Push forward the class [C] along A->K to obtain an abelian-kernel extension E->H.
+
+For a nonzero s, the square of a suitable lift of u_s in E is c(u_s,u_s) modulo the norm from A (the restricted cohomology classes agree). Its L_s value is Tr(alpha^2)=1. Also D(u_s) agrees with d(u_s) modulo (1+u_s)A, so L_s(D(u_s))=1. Consequently (1+u_s)k=z+D(u_s) has L_s value zero. The full norm (1+u_s)K therefore equals (1+u_s)A and cannot cancel the nonzero square class. No involution lifts. All lifts of u_s have order four because their squares lie in the elementary abelian A. All involutions of H are conjugate, so this holds for every one.
+
+This is a sharp counterexample to a stronger H-only lifting strategy with all the compressed kernel restrictions above. It has no W action, no rank-deficient translation constraints, and no good translation witness, so it does not establish the existence of a selective crown extension. The remaining argument must use these extra constraints. The companion script augmentation_sharp_check.py verifies the cocycle identities, torus equivariance and nonzero norm-obstruction formulas exhaustively over F8 and F32; it does not verify the standard cohomological transfer theorem itself.
+
 ## 4. Verification and handoff
 
-Companion script Lucchini/Research/odd_degree_involution_check.py ran in Python 3.13.5. It uses only exact F2 bitset elimination and F8 field arithmetic. Checks passed: constant-on-nonzero quadratic-form nullities for f=1..8 (1,1, then all 0); tensor norm rank for 1..8 factors (exactly half dimension); minimum nontrivial Frobenius-orbit dimension for f=3..12 (2f); all 63 involutions of SL2(8) on its 252 C2-cosets (four nontrivial fixed labels each). These are auxiliary tests, not a library search or proof of Steinberg classification or #61.
+Companion script Lucchini/Research/odd_degree_involution_check.py ran in Python 3.13.5. It uses only exact F2 bitset elimination and F8 field arithmetic. Checks passed: constant-on-nonzero quadratic-form nullities for f=1..8 (1,1, then all 0); tensor norm rank for 1..8 factors (exactly half dimension); minimum nontrivial Frobenius-orbit dimension for f=3..12 (2f); all 63 involutions of SL2(8) on its 252 C2-cosets (four nontrivial fixed labels each). Additionally augmentation_sharp_check.py passed 64+1024 additive checks, 512+32768 cocycle checks, 448+31744 torus pair checks, and all 7+31 nonzero cyclic obstructions over F8/F32. These are auxiliary tests, not a library search or proof of Steinberg classification, cohomological transfer, or #61.
 
 Lean/Lake/Elan/GAP not available in the local environment; git ls-remote failed DNS (Could not resolve host: github.com). Repository cache, unit tests, and verify.py **not run**. No formal declaration, linked graph edge, selected route, Target or Result change. Independent review #5 required.
 
-First unresolved mathematical goal: use the BAD order-four norm constraints to exclude the forced trivial composition factor in A=[K,H], or show A^b=(1+b)A despite such factors. In particular classify the indecomposable augmentation modules in the compressed exponent-four case and test the cyclic restriction obstruction for SL2(8). This is distinct from the nonabelian fixed-F4 class-two obstruction in #74.
+First unresolved mathematical goal: use the W-action and BAD order-four norm constraints to exclude the forced trivial augmentation factors or force norm-surjectivity despite them. Section 3a shows that the H-only cyclic obstruction survives at the exact lower bound, so a classification of H-modules alone cannot eliminate it. This is distinct from the nonabelian fixed-F4 class-two obstruction in #74.
 
 Next commands from configured checkout:
 
     python3 Lucchini/Research/odd_degree_involution_check.py
+    python3 Lucchini/Research/augmentation_sharp_check.py
     lake exe cache get
     python3 -m unittest discover -s tests
     python3 scripts/verify.py
