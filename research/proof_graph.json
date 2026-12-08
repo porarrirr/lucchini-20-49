@@ -605,6 +605,65 @@
       "declaration": "Lucchini.G0BadOrbitCover.closedCover",
       "depends_on": [],
       "linked": []
+    },
+    "g0-bad-affine-label": {
+      "title": "禁止類の持ち上げの4乗を基準値と線形補正に分解する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0BadAffine",
+      "declaration": "Lucchini.G0BadAffine.affine_coset_four",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-bad-involution-constant": {
+      "title": "商で位数2なら持ち上げの4乗を基準値だけで確定する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0BadAffine",
+      "declaration": "Lucchini.G0BadAffine.coset_four_of_involution_base",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-bad-affine-axes": {
+      "title": "38基底で補正がゼロならコセット全体で4乗が消える",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0BadAffine",
+      "declaration": "Lucchini.G0BadAffine.coset_four_of_axes",
+      "depends_on": [
+        "g0-bad-affine-label"
+      ],
+      "linked": [
+        "g0-bad-affine-label"
+      ]
+    },
+    "g0-bad-packed-block-sound": {
+      "title": "同じ証明書のブロック検査をコセット全体の4乗に接続する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0BadBlockSound",
+      "declaration": "Lucchini.G0BadBlockSound.fourth_of_blocks",
+      "depends_on": [
+        "g0-bad-involution-constant",
+        "g0-bad-affine-axes"
+      ],
+      "linked": [
+        "g0-bad-involution-constant",
+        "g0-bad-affine-axes"
+      ]
+    },
+    "g0-bad-representative-replay": {
+      "title": "代表の固定語と全ブロックからそのすべての持ち上げを検証する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0BadRepresentative",
+      "declaration": "Lucchini.G0BadRepresentative.representative_four",
+      "depends_on": [
+        "g0-bad-packed-block-sound"
+      ],
+      "linked": [
+        "g0-bad-packed-block-sound"
+      ]
     }
   }
 }
