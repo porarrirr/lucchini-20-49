@@ -104,3 +104,70 @@ def check(p, n, factors, odd, bmod, swap):
 if __name__ == '__main__':
     check(2, 16, 2, 3, 4, True)
     check(3, 9, 1, 1, 2, False)
+
+
+def check_norm_comparison():
+    # Nonabelian C=C4 x C4 x D8 x C2^2, with central A and commuting
+    # involutions v,h. The h norm alone vanishes, but the vh norm detects
+    # nontrivial order-four central corrections. No obstruction claimed.
+    one = (0, 0, 0, 0, 0)
+    def mul(x, y):
+        r,z,d,s,t = x
+        R,Z,D,S,T = y
+        return ((r+R)%4, (z+Z)%4, d8_mul(d,D), s^S, t^T)
+    def v(x):
+        r,z,d,s,t = x
+        return r,(r-z)%4,d,s,t
+    def h(x):
+        r,z,d,s,t = x
+        return (-r)%4,(-z)%4,d,t,s
+    nonzero = 0
+    for c in product(range(4),range(4),range(8),range(2),range(2)):
+        assert v(v(c)) == h(h(c)) == c and v(h(c)) == h(v(c))
+        def delta(d):
+            return mul(v(d),power(d,3,mul,one))
+        for d in (c,h(c)):
+            z = delta(d)
+            assert z[0] == z[2] == z[3] == z[4] == 0
+        for m in (4,8):
+            nh = power(mul(c,h(c)),m//2,mul,one)
+            nvh = power(mul(c,v(h(c))),m//2,mul,one)
+            nv = power(mul(c,v(c)),m//2,mul,one)
+            assert nh == one
+            assert nvh == mul(nh,power(delta(h(c)),m//2,mul,one))
+            assert nv == mul(power(c,m,mul,one),power(delta(c),m//2,mul,one))
+            if m == 4 and nvh != one:
+                nonzero += 1
+    assert nonzero > 0
+    print(f'nonabelian C: 512 elements, m=4,8; {nonzero} nonzero vh fourth-power corrections')
+
+
+def check_prime_averaging():
+    # Cyclic shift gives an order-p automorphism of F_p^p. Test the norm
+    # identity with independently varying z_i; exhaustive for p=2,3.
+    for p in (2,3):
+        vectors = list(product(range(p),repeat=p))
+        zero = (0,)*p
+        def add(xs):
+            return tuple(sum(col)%p for col in zip(*xs))
+        def shift(x,j):
+            j %= p
+            return x[j:]+x[:j]
+        def norm(x):
+            return add([shift(x,j) for j in range(p)])
+        count = surviving = 0
+        for tail in product(vectors,repeat=p-1):
+            zs = (zero,)+tail
+            ts = [add([shift(z,j*i) for i,z in enumerate(zs)]) for j in range(p)]
+            assert add(ts) == norm(ts[0])
+            assert norm(norm(ts[0])) == zero
+            if all(t == zero for t in ts[1:]):
+                surviving += 1
+                assert ts[0] == zero
+            count += 1
+        print(f'p={p}: {count} norm tuples, {surviving} satisfying nonidentity equations; all T_0=0')
+
+
+if __name__ == '__main__':
+    check_norm_comparison()
+    check_prime_averaging()
