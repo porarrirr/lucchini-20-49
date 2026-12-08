@@ -417,6 +417,185 @@
       "module": "Lucchini.Research.G0WideLane",
       "depends_on": [],
       "linked": []
+    },
+    "g0-striped-product": {
+      "title": "階数1の余サイクルを256座標のビット演算にまとめる",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0StripedArithmetic",
+      "declaration": "Lucchini.G0StripedArithmetic.read_stripeMul",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-block-word": {
+      "title": "共通のラベル表から計算したブロックが群の語と一致する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0StripedWord",
+      "declaration": "Lucchini.G0StripedWord.evalBlock_spec",
+      "depends_on": [
+        "g0-striped-product",
+        "g0-crown-key-coverage"
+      ],
+      "linked": [
+        "g0-striped-product",
+        "g0-crown-key-coverage"
+      ]
+    },
+    "g0-block-word-membership": {
+      "title": "すべてのブロック比較を埋め込んだ核への所属に変換する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0StripedWord",
+      "declaration": "Lucchini.G0StripedWord.mem_base_of_evalBlock",
+      "depends_on": [
+        "g0-block-word",
+        "g0-left-packed-word-eval",
+        "g0-crown-key-coverage"
+      ],
+      "linked": [
+        "g0-block-word",
+        "g0-left-packed-word-eval",
+        "g0-crown-key-coverage"
+      ]
+    },
+    "g0-block-shared-image": {
+      "title": "38列の共通座標データから関係語の比較対象を作る",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0StripedImage",
+      "declaration": "Lucchini.G0StripedImage.coord_imageStripe",
+      "depends_on": [
+        "g0-crown-key-coverage"
+      ],
+      "linked": [
+        "g0-crown-key-coverage"
+      ]
+    },
+    "g0-warp-program": {
+      "title": "検査済みの置換プログラムで群の語を評価する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0FastWarp",
+      "declaration": "Lucchini.G0FastWarp.evalFast_spec",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-cached-block-membership": {
+      "title": "再利用可能な置換マスクと共通列から核所属を導く",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0CachedWarp",
+      "declaration": "Lucchini.G0CachedWarp.mem_base_of_cached",
+      "depends_on": [
+        "g0-warp-program",
+        "g0-block-word-membership",
+        "g0-block-shared-image",
+        "g0-crown-key-coverage"
+      ],
+      "linked": [
+        "g0-warp-program",
+        "g0-block-word-membership",
+        "g0-block-shared-image",
+        "g0-crown-key-coverage"
+      ]
+    },
+    "g0-block-center-fixed": {
+      "title": "同じ38列の中心方向が固定されることを全座標に移す",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0SharedBlockChecks",
+      "declaration": "Lucchini.G0SharedBlockChecks.center_direction_all",
+      "depends_on": [
+        "g0-crown-key-coverage"
+      ],
+      "linked": [
+        "g0-crown-key-coverage"
+      ]
+    },
+    "g0-cached-signed-lifts": {
+      "title": "負の表が独立データではなく生成元の実際の逆元と一致する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0SharedSigned",
+      "declaration": "Lucchini.G0SharedSigned.signed_lift_spec",
+      "depends_on": [
+        "g0-crown-key-coverage"
+      ],
+      "linked": [
+        "g0-crown-key-coverage"
+      ]
+    },
+    "g0-shared-normalizer": {
+      "title": "同じラベル表と38列で検査した条件から基底部分群の正規化を得る",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0SharedNormalizer",
+      "declaration": "Lucchini.G0SharedNormalizer.normalize_from_all_rows",
+      "depends_on": [
+        "g0-normalizer-basis-test",
+        "g0-kernel-basis-gen"
+      ],
+      "linked": [
+        "g0-normalizer-basis-test",
+        "g0-kernel-basis-gen"
+      ]
+    },
+    "g0-short-word-format": {
+      "title": "検査した語の並びから短表示の群論条件を導く",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0ShortWordBridge",
+      "declaration": "Lucchini.G0ShortWordBridge.short_of_checked_words",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-extension-kernel-from-word-checks": {
+      "title": "共役と48関係の証明書を構成群の核の定理に接続する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0CandidateKernel",
+      "declaration": "Lucchini.G0CandidateKernel.kernel_eq_range",
+      "depends_on": [
+        "g0-short-word-format",
+        "g0-presentation-relations-kernel"
+      ],
+      "linked": [
+        "g0-short-word-format",
+        "g0-presentation-relations-kernel"
+      ]
+    },
+    "g0-shared-order-witness": {
+      "title": "同じラベル表の2座標から位数8の証人を得る",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0SharedEndpoint",
+      "declaration": "Lucchini.G0SharedEndpoint.marked_order_eight",
+      "depends_on": [
+        "g0-two-left-label-witness",
+        "g0-table-binary-cocycle"
+      ],
+      "linked": [
+        "g0-two-left-label-witness",
+        "g0-table-binary-cocycle"
+      ]
+    },
+    "g0-shared-conditional-refutation": {
+      "title": "具体的クラウン上で反証に十分な条件を形式化する",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0SharedEndpoint",
+      "declaration": "Lucchini.G0SharedEndpoint.notKourovka_of_shared_candidate",
+      "depends_on": [
+        "g0-shared-order-witness",
+        "selective-crown-refutation-interface",
+        "g0-table-binary-cocycle"
+      ],
+      "linked": [
+        "g0-shared-order-witness",
+        "selective-crown-refutation-interface",
+        "g0-table-binary-cocycle"
+      ]
     }
   }
 }
