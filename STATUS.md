@@ -40,6 +40,13 @@
 | 具体的証明書の全禁止4乗の座標を確認する (`core20-forbidden-label-coordinates`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 未解決 | — | `crown-f4-encoded-word-evaluation` (予定), `crown-packed-mixed-row-soundness` (予定) |
 | 具体的冠積と位数8の証人を接続し残りを禁止4乗座標に帰着する (`core20-coordinate-refutation-interface`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み・依存未解消 | `Lucchini.CrownCore20Interface.notKourovka_of_core20_coordinates` | `selective-crown-refutation-interface` (参照確認済み), `core20-positive-mark-local` (参照確認済み), `crown-f4-exponent` (参照確認済み), `crown-f4-no-generating-pair` (参照確認済み), `crown-f4-full-good-subgroup` (参照確認済み), `crown-f4-good-square` (参照確認済み), `core20-forbidden-label-coordinates` (予定) |
 | 証明書キー上の禁止元判定と具体的冠積の条件が同値 (`crown-f4-bad-key-test`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.CrownF4.badKey_spec` | — |
+| 3＋35ビットの余サイクル表から指数4以下の群を構成する (`g0-table-binary-cocycle`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.CrownG0Packing.kernel_four` | — |
+| 左座標の積が既存のwreath群演算と一致する (`g0-left-coordinate`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.WreathLeftCoordinate.ofLeft_mul` | — |
+| 左wreathの2つのラベルから位数8の証人を得る (`g0-two-left-label-witness`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.WreathLeftCoordinate.order_eight_of_two_left_labels` | `g0-left-coordinate` (参照確認済み) |
+| （2,3,5）三角表示から位数の上界60を得る (`g0-triangle-60`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.Triangle235.card_closure_le_sixty` | — |
+| 48関係の群論による冠積の位数上界 (`g0-crown-presentation-bound`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.CrownShortPresentation.card_le_of_translation_quotient` | `g0-triangle-60` (参照確認済み) |
+| 8つの翻訳元とその共役関係から冠積の位数を抑える (`g0-crown-finite-translation-bound`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.CrownShortPresentation.card_le_of_three_generators` | `g0-crown-presentation-bound` (参照確認済み) |
+| 表現で得た位数上界と全射から提案核が真の核と一致する (`g0-relative-kernel-bound`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.CrownShortPresentation.ker_eq_of_surjective_relative_bound` | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
