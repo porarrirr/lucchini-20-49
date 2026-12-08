@@ -155,3 +155,162 @@ This is not survival with all forbidden relators. Additional genuine
 relators can be included with `--generator-conjugates` (one step of
 conjugation by each marked generator) or `--sample 30000` (deterministic
 constant/single/pair lift tests). Neither option claims exhaustion.
+
+## Independent separator and deterministic row challenge
+
+The C++ evaluator optionally takes a second output path. For a surviving
+target it writes an explicit homomorphism on the free relation kernel.
+Let M be the central span after elimination and t the nonzero reduced
+target. Choose a nonpivot coordinate of t and extend its evaluation,
+by triangular back substitution, to a linear functional on C0
+annihilating M and taking value 1 on t. The decorated parity echelon
+rows give scalar central shifts for the original generator images:
+choose zero shift on free coordinates and solve on pivots in ascending
+order. This solves every supplied relator equation. The result is a
+map to a 2-group with underlying set F2^d x F2 and product
+(a,s)(b,t)=(a+b,s+t+omega(a,b)), where omega is bilinear,
+with diagonal entries the square mask and lower-triangular entries
+the commutator masks. The central component of an inverse differs
+by omega(a,a). This product is associative by bilinearity and the
+group has class at most two and exponent dividing four.
+
+Independent Python replay reads only the serialized generator images
+and bilinear form. It does not use the C++ projection or elimination
+tables, and checks every input word and the target. On small cases
+the same replay checks every exported separator alongside complete
+enumeration of the 32-element relatively free kernel.
+
+A deterministic challenge computes actual forbidden powers at marked
+or sampled starting vertices of the Cayley graph, retaining only rows
+rejected by this specific map. A rejected row proves that the
+particular separator does not descend to the required universal
+quotient. It does not prove that no separator exists. Conversely, if
+elimination with the added genuine rows kills the target, that
+limited set is already sufficient to kill the target in the full
+class-two exponent-four quotient. The challenge is not exhaustive.
+
+    python3 Lucchini/Research/crown_word_lift.py /path/selected.txt --word-stream /tmp/sample.jsonl --rows-only --signed-chords /tmp/sample.bin --sample 30000
+    /tmp/crown_central_residual /tmp/sample.bin /tmp/sample.dual
+    python3 Lucchini/Research/check_crown_central_dual.py /tmp/sample.bin /tmp/sample.dual --cut /tmp/cut1.bin
+    /tmp/crown_central_residual /tmp/cut1.bin /tmp/cut1.dual
+
+Expected solver exit code 2 means survival for exactly the input list,
+not a computation failure. A complete selective extension additionally
+requires the full global forbidden-relator closure (compare #96).
+
+With seed 2049 and 30,000 genuine additional rows, the input had
+142,353 relator words. The C++ solve left 173 parity dimensions and
+central rank 14,430 of 15,051; the independently replayed separator
+annihilated every one of the 142,353 words and took value one on the
+target. The serialized separator SHA256 is
+`c345c8702be2693bfad3e800b872c31487e8846465c417bf111137088f2d9c58`.
+Independent reproduction of #96's *binary* stage measured the same
+dimension, produced its exact published basis digest, and passed
+92,163 generator-equivariance, 15 constant, and 2,595 norm-basis
+checks. This binary confirmation is not a decision of #96's
+augmented central stage.
+
+### From one separator to a normal-core test
+
+The observed single separator passes 449,412 selected root and
+one-step conjugate words and a separate 115,660-candidate challenge,
+but its kernel is **not** F-normal. The first marked generator
+changes the commutator of retained basis elements 2 and 1 from zero
+to nonzero. Taking the normal core rather than asserting descent
+addresses exactly this defect.
+
+Write P for the 173-dimensional projected parity. For each q in Q
+conjugate the original separator by a tree lift of q. The new parity
+is M_q P. Write the scalar coordinate in canonical lower-triangular
+form over the *same* P by subtracting the scalar coordinate of the
+ascending product of the images of the retained representatives.
+The normalized signature consists of its square and commutator form
+and the resulting central offsets of the original Schreier generators.
+For elements with P=0, evaluating the signature agrees with evaluating
+the conjugate. Changing a tree lift changes the scalar coordinate
+by the commutator with an element of the relation kernel, hence by a
+linear function of P removed by normalization. Precomposition by
+any marked generator followed by normalization is linear on these
+signatures: the bilinear forms pull back by the parity action and
+every new scalar offset is a linear expression in the old form and
+offsets. Thus a Gaussian orbit traversal that expands only independent
+signatures is exact. The computed full signature span has dimension
+**66**, obtained after 141 actual conjugations, not 15,360; the
+quadratic projection has the same rank, and its alternating part
+has rank 64. The P action itself passed 92,163 original-generator
+equivariance checks, all 3,916 forbidden constants, and 3,806
+norm tests on a parity basis across the 22 forbidden conjugacy classes
+(including the identity).
+
+For completeness of the next test, construct the finite quotient
+of R by the intersection of the kernels of all conjugates of the
+separator. This intersection is F-normal, and equals the intersection
+for the signature basis only: the parity must vanish in either
+kernel, after which the signatures give scalar tests. First check
+that actual forbidden words whose original parities span ker P
+vanish in every one of the 66 maps. Then the retained 173 words
+generate the resulting kernel: the original free class-two
+exponent-four group is generated by these words together with the
+independent forbidden words, by the Frattini argument above, and
+the latter vanish. Finally, for each of the 21 nonidentity forbidden
+conjugacy classes, check the fourth power of a tree lift, the norms
+of the 173 retained generators, and their ordered-pair mixed
+defects in every orbit-basis map. The identity fiber needs no
+check because the kernel has exponent dividing four. The exact
+pair criterion in #54 then implies that **all** forbidden fourth
+powers vanish in the F-normal quotient. The good fourth power
+is nontrivial if the original separator still evaluates it to one.
+
+    python3 Lucchini/Research/verify_crown_dual_extension.py /tmp/sample.dual
+    # Exits 2 on the observed failure of a single map to descend.
+    python3 Lucchini/Research/verify_crown_dual_extension.py /tmp/sample.dual --form-orbit --signature-orbit /tmp/orbit-basis.txt
+    python3 Lucchini/Research/check_crown_dual_core.py /tmp/sample.dual /tmp/sample.jsonl /tmp/orbit-basis.txt
+
+An auxiliary input flag such as `--signature-orbit` does not assert
+that every forbidden word vanishes. Only the last command's complete
+verification could justify that inference; distinguish an explicit
+failed test, an incomplete run, and a complete verification.
+
+If the normal-core verification succeeds, the resulting finite
+group really is a candidate counterexample, not just a local
+extension. Here is the group-theoretic implication, independently of
+the arithmetic. Put G=F/N for the core N, K=R/N, and Q=G/K.
+The kernel K is a finite 2-group of exponent dividing four. In Q
+the good elements have order two, so each lift has order dividing
+eight, and all bad 2-elements lift to elements of order dividing
+four by the test. Nontrivial x^4 gives a lift of order eight.
+Since Q has odd prime parts 3 and 5 and K is a 2-group, exp G=120.
+
+Suppose a subgroup of G has exponent 120. Its image L in Q has
+order divisible by 3 and 5 and contains a good translation. Its
+further image in H=SL2(4)≅A5 is H: no proper subgroup has order
+divisible by 15 (order 15 would be cyclic, and index two contradicts
+simplicity). Thus L∩W is an H-submodule. The natural module V is
+irreducible over F2 since H is transitive on its nonzero vectors;
+its equivariant endomorphisms are precisely F4 scalars, since the
+stabilizer of e1 fixes exactly the line F4 e1 and H is transitive.
+Every proper H-submodule of V⊕V has all vectors with dependent
+coordinates: its first projection either vanishes or is onto, and
+in the latter case a proper submodule is the graph of a scalar
+endomorphism. The good translation has independent coordinates,
+so L contains W and equals Q.
+
+Finally Q is not two-generated. Given any two elements projecting
+onto generators h1,h2 of H, form the two pairs of V-coordinates in
+V×V, one for each copy of V. The image of the evaluation of crossed
+homomorphisms d:H→V at h1,h2 has dimension at least three over F4:
+evaluation is injective, coboundaries have dimension two, and a
+non-inner crossed homomorphism is d([[a,b],[c,d]])=((ab)^2,(cd)^2).
+The latter identity follows by acting on e1e2 in the symmetric
+square, whose quotient by span(e1^2,e2^2) is trivial, and then
+untwisting Frobenius by squaring. Its value is zero on a nontrivial
+diagonal torus element with no fixed vector, but nonzero on an
+upper transvection, so it is not a coboundary. In the at most
+one-dimensional quotient of V×V by the evaluation image, the two
+coordinate pairs are linearly dependent. A nonzero F4-linear
+combination of the two V copies then maps both alleged generators
+into the proper graph of a crossed homomorphism in V⋊H. This
+excludes a generating pair of Q, and hence excludes a two-generated
+subgroup of G of exponent 120. This implication is paper-level and
+would need independent review and Lean integration for the final
+repository endpoint.

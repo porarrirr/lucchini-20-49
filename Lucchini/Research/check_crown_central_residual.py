@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 
+from check_crown_central_dual import Dual
+
 
 def mult(x, y):
     a, b, c = x
@@ -57,6 +59,7 @@ def main(exe):
                       for _ in range(rng.randrange(6))])
     with tempfile.TemporaryDirectory() as td:
         path = Path(td) / "rows"
+        dual_path = Path(td) / "dual"
         for rel in cases:
             span = normal_span(rel)
             for tgt in targets:
@@ -65,9 +68,13 @@ def main(exe):
                     for w in [tgt, *rel]:
                         f.write(struct.pack("<I" + "i"*len(w), len(w), *w))
                 expected = 0 if group_word(tgt) in span else 2
-                result = subprocess.run([exe, str(path)], check=False,
+                result = subprocess.run([exe, str(path), str(dual_path)], check=False,
                                         capture_output=True, text=True)
                 assert result.returncode == expected, (rel, tgt, result, expected)
+                if expected == 2:
+                    dual = Dual(dual_path)
+                    assert dual.evaluate(tgt) == (0, 1)
+                    assert all(dual.evaluate(w) == (0, 0) for w in rel)
                 n += 1
     print(f"{n} exact rank-two membership comparisons passed")
 

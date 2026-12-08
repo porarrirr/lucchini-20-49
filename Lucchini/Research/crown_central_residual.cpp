@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <vector>
 using U = uint64_t;
 using Bits = std::vector<U>;
@@ -84,8 +85,43 @@ struct Central {
   }
 };
 
+bool dot(const Bits& a, const Bits& b) {
+  unsigned parity=0;
+  for (size_t i=0; i<std::min(a.size(),b.size()); ++i)
+    parity ^= __builtin_parityll(a[i]&b[i]);
+  return parity;
+}
+void print_bits(std::ostream& out, const Bits& b) {
+  for (U x:b) out << ' ' << std::hex << x;
+  out << std::dec << '\n';
+}
+void dump_dual(const char* file, const Projection& p, const Central& span,
+               const std::vector<Bits>& b, const std::vector<Bits>& central,
+               const Bits& target) {
+  int free = top(target,target.size()-1);
+  assert(free>=0 && span.b[free].empty());
+  Bits dual(target.size()), offset((b.size()+63)/64);
+  for (size_t i=0; i<span.b.size(); ++i) {
+    bool x = span.b[i].empty() ? i==(size_t)free : dot(span.b[i],dual);
+    if (x) toggle(dual,i);
+  }
+  assert(dot(target,dual));
+  std::ofstream out(file);
+  if (!out) std::abort();
+  out << "crown-central-dual-v1 " << p.d << ' ' << b.size() << '\n';
+  for (int i=0; i<=p.d; ++i)
+    print_bits(out,Bits(dual.begin()+i*p.l,dual.begin()+(i+1)*p.l));
+  for (size_t i=0; i<b.size(); ++i) {
+    bool x = !b[i].empty() && (dot(b[i],offset) ^ dot(central[i],dual));
+    if (x) toggle(offset,i);
+    out << x;
+    print_bits(out,p.image[i]);
+  }
+}
 int main(int argc,char**argv) {
-  assert(argc==2);
+  assert(argc==2 || argc==3 || argc==4);
+  bool frame_only=argc==4 && std::string(argv[2])=="--frame";
+  assert(argc!=4 || frame_only);
   // This implementation is for the documented little-endian format.
   static_assert(std::endian::native == std::endian::little);
   std::ifstream in(argv[1],std::ios::binary); assert(in);
@@ -101,14 +137,21 @@ int main(int argc,char**argv) {
   const int l=(n+63)/64;
   std::vector<Bits> b(n), central(n);
   int rank=0;
+  std::ofstream frame;
+  if (frame_only) {frame.open(argv[3]); assert(frame);}
   for (size_t i=1; i<words.size(); ++i) {
     Bits a=parity(words[i],l);
     for (int p=top(a,l-1);p>=0;p=top(a,p/64)) {
-      if (b[p].empty()) {a.resize(p/64+1);b[p]=std::move(a);++rank;break;}
+      if (b[p].empty()) {
+        a.resize(p/64+1);b[p]=std::move(a);++rank;
+        if (frame_only) frame << (i-1) << '\n';
+        break;
+      }
       add(a,b[p]);
     }
   }
   int d=n-rank;
+  if (frame_only) {std::cout << "FRAME rank " << rank << std::endl; return 0;}
   std::cout<<"Schreier generators "<<n<<"; odd rank "<<rank<<"; survivors "<<d<<std::endl;
   assert(d<1024); // avoid dense allocation if the input did not compress
   Projection p(b,d);
@@ -141,6 +184,8 @@ int main(int argc,char**argv) {
     }
     if (i%10000==0) std::cout<<"rows "<<i<<"; central rank "<<cr<<std::endl;
   }
+  assert(!span.reduce(target,false));
+  if (argc==3) dump_dual(argv[2],p,span,b,central,target);
   std::cout<<"SURVIVES these kernel relators; central rank "<<cr<<std::endl;
   return 2;
 }
