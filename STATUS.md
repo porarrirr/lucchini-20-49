@@ -19,6 +19,8 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| 積の冪を共役元の積に展開する (`conjugate-power-norm`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.mul_pow_eq_conjugate_prod_mul_pow` | — |
+| 可換モノリス上の位数増加を巡回制限で判定する (`abelian-monolith-cyclic-detection`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 数学的証明候補 | research/strategies/abelian-monolith-cyclic-detection.md | `conjugate-power-norm` (予定) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
