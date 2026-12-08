@@ -88,9 +88,10 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
   // Verify equivariance on the entire original parity basis, not just selected words.
   for(let g of gens){
     let start=idx[g], cols=basisWords.map(w=>{ev(start,w);return out.slice()}), tab=table(cols);
-    for(let i=0;i<n;i++){ev(start,words[i]);let expect=apply(tab,pm,W*i);need(expect.every((x,k)=>x===out[k]),"parity equivariance "+i)}
+    for(let i=0;i<n;i++){ev(start,words[i]);let expect=apply(tab,pm,W*i);if(!expect.every((x,k)=>x===out[k]))throw Error("parity equivariance "+i)}
   }
   log("parity equivariance PASS "+(3*n));
+  if(phase==="pre")return {checks:3*n, bad:nb, target:1};
   const frame=frameText.trim().split(/\r?\n/).map(l=>JSON.parse(l));
   need(frame.length===n-d,"frame length");
   const frame4=frame.map(w=>{need(Array.isArray(w)&&w.every(x=>Number.isInteger(x)&&x!==0&&Math.abs(x)<=3),"word alphabet");need(bad(q[endpoint(0,w)]),"genuine forbidden word");return pow(w,4)});
@@ -103,7 +104,6 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
       need(pos===0,"frame closed");
       let added=false;
       for(let k=size-1;k>=0&&!added;k--)while(row[k]){let j=32*k+31-Math.clz32(row[k]), p=piv[j];if(!p){piv[j]=row.slice(0,k+1);rank++;added=true;break}for(let i=0;i<=k;i++)row[i]^=p[i]} // stop outer scan after a new pivot
-      // The outer loop must not insert a second pivot from the same row.
       need(added,"dependent frame");
     }
     need(rank===n-d,"frame rank");log("frame rank PASS "+rank);
@@ -136,7 +136,7 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
   // This phase can be replayed in separate invocations for the exact same orbit.
   if(phase==="all"||phase==="frame"){
     let count=0;
-    for(let h of orbit){let start=idx[h];for(let w of frame4){need(ev(start,w)===0&&iszero(),"frame value "+h+" "+count);count++}if(count%(11*frame4.length)===0)log("frame values "+count)}
+    for(let h of orbit){let start=idx[h];for(let w of frame4){if(ev(start,w)!==0||!iszero())throw Error("frame value "+h+" "+count);count++}if(count%(11*frame4.length)===0)log("frame values "+count)}
     log("full frame vanishing PASS "+count);if(phase==="frame")return {count}
   }
   const omegaTable=table(Array.from({length:d},(_,i)=>makeMask(Uint32Array.from({length:W},(_,j)=>j===(i>>>5)?1<<(i&31):0),cross,square)));
@@ -155,7 +155,7 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
       }
       for(let i=0;i<d;i++){
         let [u0,u1,u2,u3]=vv[i], a=u3.map((v,j)=>v^u2[j]^u1[j]),b=u3.map((v,j)=>v^u2[j]);
-        for(let j=0;j<d;j++){let [p0,p1,p2]=pp[j];need((dot(a,p0)^dot(b,p1)^dot(u3,p2))===0,"mixed "+x+" "+h+" "+i+" "+j);pairs++}
+        for(let j=0;j<d;j++){let [p0,p1,p2]=pp[j];if(dot(a,p0)^dot(b,p1)^dot(u3,p2))throw Error("mixed "+x+" "+h+" "+i+" "+j);pairs++}
       }
     }
     log("rep "+x+" PASS; pairs "+pairs)
