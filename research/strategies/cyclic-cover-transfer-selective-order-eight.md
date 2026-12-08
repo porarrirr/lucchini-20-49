@@ -41,9 +41,32 @@ Q is not 2-generated: write B(v,w)=v_1 w_2+v_2 w_1 and q(v)=v_1 v_2. For h=[[a,b
 
 If z^4 survives globally in U=F/([R,R]R^4 B), the abelian 2-kernel has exponent dividing 4 and exp U=120. An exponent-full subgroup M contains an order-8 element whose image is GOOD and its image in H has full odd exponent 15, hence H. Its image intersects W in an H-invariant subgroup containing a basis pair. The transvection argument (after a change of column basis) gives all W. Thus M surjects Q, so cannot be 2-generated. This is a genuine finite counterexample. If z^4 dies, the fixed crown and abelian exponent-4 kernel route of #19 is excluded, not the conjecture itself.
 
-## Global intermediate computation
+## Global computation: witness killed
 
-For global Q of order 15360, d=3, relation rank 30721, the 3915 nonidentity BAD elements have 21 conjugacy classes of cyclic subgroups (6 order-2 classes, 15 order-4 classes). All order-2 classes completed: 92166 cycle generators, 184302 row attempts; the even relation submodule has binary rank 30712, leaving corank 9. The designated even target survives these relations. This does not decide the order-4 constraints.
+For global Q of order 15360, d=3, relation rank 30721, the 3915 nonidentity BAD elements have 21 conjugacy classes of cyclic subgroups (6 order-2 classes, 15 order-4 classes). All order-2 classes completed: 92166 cycle generators, 184302 row attempts; the even relation submodule has binary rank 30712, leaving corank 9. The designated even target survives these relations.
+
+Quotient first by this even relation submodule. If E is its binary row-echelon basis, the quotient of A is C2^30712 x C4^9: at an even pivot j, reduce the binary standard vector e_j to its residual vector r_j on the nonpivot columns, then use e_j-r_j as a C2 coordinate. Every original e_j maps to this C2 coordinate plus the 0/1 lift of r_j (or just the residual standard coordinate for a nonpivot). This is an invertible change of generators before imposing the even relations, so no relation is lost. Reduce subsequent rows by their binary C2 part, inserting their doubles as relations in the small C4^9 part whenever a new binary pivot is stored. The remaining mod-4 elimination is the exact small-module routine above. Tested this mixed-coordinate method against exhaustive spans in 1000 seeded small cases of dimensions 1..5, checking every vector after each insertion. All passed. On the order-32 group, mixed and uncompressed routines give identical subgroup index and target nonmembership.
+
+The exact global run processed the following representatives (integers encode the low eight bits as W and high bits as the lexicographically enumerated determinant-one matrix, identity first):
+
+| q | order | cycles cumulative | binary pivots after compression | residual even pivots | z^4 survives |
+|---:|---:|---:|---:|---:|---|
+| 7,16,140,165,221,4096 | 2 | 92166 | — | — | yes |
+| 3862 | 4 | 99847 | 28744 | 0 | yes |
+| 3883 | 4 | 107528 | 28760 | 0 | yes |
+| 3886 | 4 | 115209 | 30504 | 0 | yes |
+| 3895 | 4 | 122890 | 30518 | 0 | yes |
+| 3905 | 4 | 130571 | 30533 | 0 | yes |
+| 4008 | 4 | 138252 | 30543 | 0 | yes |
+| 4009 | 4 | 145933 | 30548 | 1 | **NO** |
+
+At q=4009 the residual C4^9 target belongs to the small relation span. The program printed `KILLED (subset of exact relations)`, with 329716 row attempts, 263.10 s elapsed, and 248448 KiB peak RSS. It is legitimate to stop: adding the remaining 8 conjugacy classes cannot restore a killed element. The result excludes the selective-order-eight abelian exponent-4 kernel route over this Q. Together with the exponent compression and crown witness-rank inputs in #19, it excludes the corresponding abelian 2-kernel counterexample class for every exponent gap covered by those inputs, conditional on independent review of those paper reductions. It is not a proof of 20.49.
+
+The committed C++ source blob 3463fdb067d3895fbaafe95a8a41a9df351e9315 is byte-for-byte the source of this global run. Earlier experiments with a naive implementation were stopped for resource reasons; their incomplete runs are not used as evidence.
+
+## Restriction consequence beyond F4
+
+Suppose D is any characteristic-two field containing F4, H<=GL2(D) contains a conjugate of SL2(F4) on the natural module, and Q_D=(D^2)^2 semidirect H. Assume an extension by an abelian kernel of exponent dividing 4, with all lifts of BAD 2-elements having fourth power 1 (BAD means a nontrivial H component or a rank-deficient base pair). If a lift of a GOOD pair has order 8, normalize the columns by a GL2(D) coordinate change and change the basis of D^2 so that the SL2(F4) subgroup is standard. Choose the F4-span of the two basis vectors in each column. This gives a subgroup isomorphic to Q above containing the witness image. Independence of two F4 vectors is equivalent to independence over D, and nontrivial H components stay nontrivial. Thus the inverse image obeys all BAD fourth-power relations of Q. Arbitrary lifts of the two H generators together with the witness lift give a map from the universal F of the global test; the kernel relators are killed because their images belong to the abelian exponent-4 kernel. The computed membership z^4 in B contradicts order 8. Hence the same exclusion applies to every such H, including SL2(F_(2^(2m))) for m>=1. No assertion is made for odd extension degrees or a general nonabelian kernel.
 
 ## Reproduction and handoff
 
@@ -54,4 +77,4 @@ For global Q of order 15360, d=3, relation rank 30721, the 3915 nonidentity BAD 
     /tmp/crown-cycle mixed-s3
     /tmp/crown-cycle global
 
-The global direct elimination is much slower than the local computation. The next obligation is to finish the order-4 constraints in the global relation module; the even corank 9 permits quotienting first to C2^30712 x C4^9. A subsequent result must either produce membership or a nonzero witness, ideally a dual character checked directly against all transferred cycles. Lean/Lake/Elan/GAP are absent in this environment; git ls-remote failed DNS. The repository build, cache and verifier are not run. Next on a configured checkout: lake exe cache get; python3 -m unittest discover -s tests; python3 scripts/verify.py. These do not certify the C++ arithmetic or paper proof. Independent review required; no issue is closed.
+The global test now uses the compressed mixed quotient and terminates at a membership result. The first remaining mathematical obligation is to extend the selective-order obstruction to general 2-group kernels (the relation module only covers abelian exponent-4 kernels), or to other critical crowns not containing this natural SL2(F4) subgroup. A useful independent verification would be a separate implementation or an explicit combination certificate for the final killed vector. Lean/Lake/Elan/GAP are absent in this environment; git ls-remote failed DNS. The repository build, cache and verifier are not run. Next on a configured checkout: lake exe cache get; python3 -m unittest discover -s tests; python3 scripts/verify.py. These do not certify the C++ arithmetic or paper proof. Independent review required; no issue is closed.
