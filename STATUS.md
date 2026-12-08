@@ -47,6 +47,9 @@
 | 48関係の群論による冠積の位数上界 (`g0-crown-presentation-bound`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.CrownShortPresentation.card_le_of_translation_quotient` | `g0-triangle-60` (参照確認済み) |
 | 8つの翻訳元とその共役関係から冠積の位数を抑える (`g0-crown-finite-translation-bound`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.CrownShortPresentation.card_le_of_three_generators` | `g0-crown-presentation-bound` (参照確認済み) |
 | 表現で得た位数上界と全射から提案核が真の核と一致する (`g0-relative-kernel-bound`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.CrownShortPresentation.ker_eq_of_surjective_relative_bound` | — |
+| 共通の中心方向を固定すれば座標準同型を得る (`g0-direction-fixing-coordinate`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0FixedDirection.fixedPointHom` | — |
+| 4列のXOR証明から全座標の固定方向を得る (`g0-direction-packed-coverage`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0FixedDirection.exported_block_fixed` | — |
+| 根で恒等な座標準同型を基底群への単射にする (`g0-coordinate-base-embedding`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0FixedDirection.embedBase_injective` | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
