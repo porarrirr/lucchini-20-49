@@ -37,7 +37,9 @@ theorem evalWord_key (n w : Nat) : crownKey (evalWord n w) = evalKey n w := by
   induction n generalizing w with
   | zero => exact identity_key
   | succ n ih =>
-    simp only [evalWord, evalKey, ← mulKey_spec, markDigit_key, ih]
+    change crownKey (markDigit (w % 4) * evalWord n (w / 4)) =
+      mulKey (markDigitKey (w % 4)) (evalKey n (w / 4))
+    rw [← mulKey_spec, markDigit_key, ih]
 
 def rowOK (reps : Nat → Nat) (q : Nat × Nat) (row : Nat) : Bool :=
   if badKey q && !(q == (0,65)) then
