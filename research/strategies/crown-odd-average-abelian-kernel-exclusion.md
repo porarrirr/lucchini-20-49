@@ -32,18 +32,21 @@ Compiler g++ (Debian 14.2.0-19), C++17, -O3 -march=native, exact bitwise integer
     201/423 ord4=201 ord2=0 rows=1543881 rank=6096 inconsistent=0
     209/423 ord4=209 ord2=0 rows=1597754 rank=6096 inconsistent=1
 
-The rank is coefficient rank, not augmented rank. All rows used are order-four transfer constraints; inconsistency already suffices. A separate affine-substitution implementation reproduced the exact same rank, row count and conflict, with first conflict cyclic subgroup encoding (0,33,6344,6377), source 920, generator index 0. Timings about 74 s for ordinary elimination, 34 s for affine compression on the available runtime. The optional mode h (averaging over all H) is not a lossless restriction, and its inconsistency alone is not used.
+The rank is coefficient rank, not augmented rank. All rows used are order-four transfer constraints; inconsistency already suffices. A separate affine-substitution implementation reproduced the exact same rank, row count and conflict, with first conflict cyclic subgroup encoding (0,33,6344,6377), source 920, generator index 0. Timings about 74 s for ordinary elimination, 34 s for affine compression on the available runtime. An independent odd-subgroup test with L=C3 (10,241 variables), using the same transfer construction but a different quotient graph and affine-substitution elimination, gave rank 10,160 and contradiction at row 2,150,736 (281st of 705 classes). The C5 contradiction was also extracted as a finite certificate: 6,097 selected input rows (rank 6,096) yield a subset of 3,036 rows whose coefficient XOR is 0 and RHS XOR is 1. A separate Python 3.13.5 implementation reconstructed these rows from the group and checked the XOR; rechecking only the 3,036 certificate rows gave rank 3,035 and the same contradiction. The optional mode h (averaging over all H) is not a lossless restriction, and its inconsistency alone is not used.
 
 This proves the exclusion subject to independent review of the reduction and calculation. In contrast full Sylow order1024 has a surviving local fourth power, independently reproduced in Python and C++ (consistent with #31). The S3 subgroup W⋊S3 of order1536 and A4 subgroup W⋊A4 of order3072 also have surviving local fourth powers. Thus one cannot replace global consistency by those local checks. No general Q extension by a nonabelian kernel has been excluded.
 
 ## 4. Exponent compression
 
-Suppose the kernel is abelian, the maximal 2-power is 2^a (a≥3), all maximal witnesses lie over GOOD, and all BAD 2-elements have order at most 2^(a−1). First quotient the odd part of K, preserving 2-element orders (the kernel quotient has odd order). For a>3 quotient K[2^(a−3)]. For a 2-element of order 2^c with image order 2^d, its new order is 2^max(d,c−(a−3)), since its cyclic intersection with K has order 2^(c−d). A GOOD witness has d=1, c=a, so survives with order 8; BAD elements have d≤2,c≤a−1, so orders≤4. The compressed kernel has exponent at most 4 because identity is BAD. This gives the excluded setup. This compression does not require exponent-minimality. Combined with the existing witness-rank condition for the ASL2(4) saturated crown, this removes the abelian-kernel branch, not the full conjecture.
+Suppose the kernel is abelian, the maximal 2-power is 2^a (a≥3), all maximal witnesses lie over GOOD, and all BAD 2-elements have order at most 2^(a−1). First quotient the odd part of K, preserving 2-element orders (the kernel of this quotient map has odd order). For a>3 quotient K[2^(a−3)]. For a 2-element of order 2^c with image order 2^d, its new order is 2^max(d,c−(a−3)), since its cyclic intersection with K has order 2^(c−d). A GOOD witness has d=1, c=a, so survives with order 8; BAD elements have d≤2,c≤a−1, so orders≤4. The compressed kernel has exponent at most 4 because identity is BAD. This gives the excluded setup. This compression does not require exponent-minimality. Combined with the existing witness-rank condition for the ASL2(4) saturated crown, this removes the abelian-kernel branch, not the full conjecture.
 
 ## 5. Reproduction and handoff
 
     g++ -O3 -march=native -std=c++17 Lucchini/Research/crown_odd_average.cpp -o /tmp/crown_odd_average
-    /tmp/crown_odd_average c5
+    /tmp/crown_odd_average c5 /tmp/selected_rows.txt
+    python3 Lucchini/Research/crown_verify_certificate.py /tmp/selected_rows.txt /tmp/conflict_certificate.txt
+    python3 Lucchini/Research/crown_verify_certificate.py /tmp/conflict_certificate.txt
+    /tmp/crown_odd_average c3
     lake exe cache get
     python3 -m unittest discover -s tests
     python3 scripts/verify.py
