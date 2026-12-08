@@ -19,6 +19,27 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| Cayley 辺の閉路が商写像の核を生成する (`cayley-kernel-edge-generation`) | 形式検証済み | `Lucchini.ker_eq_closure_cayleyKernelEdges` | — |
+| 指数保存部分群が2生成不能の商へ全射するなら反例 (`crown-exponent-projection-refutation`) | 形式検証済み | `Lucchini.notKourovka_of_exponent_surjectivity` | — |
+| ラベル付き wreath 構成で核の冪を座標ごとに制御する (`labelled-wreath-kernel-exponent`) | 形式検証済み | `Lucchini.labelledWreath_pow_eq_one_of_right_one` | — |
+| 二元双線形余サイクル群の指数は4を割る (`binary-cocycle-exponent-four`) | 形式検証済み | `Lucchini.bilinearCentral_pow_four` | — |
+| 選択的冠商の証明書から固定予想の否定を導く条件付き定理 (`selective-crown-refutation-interface`) | 形式検証済み | `Lucchini.notKourovka_of_checked_selective_crown` | `crown-exponent-projection-refutation` (参照確認済み) |
+| F₄の2ビット乗法が証明書の符号化と一致する (`crown-f4-field-encoding`) | 形式検証済み | `Lucchini.CrownF4.encode_mul` | — |
+| 位数15360の具体的冠積の指数は60 (`crown-f4-exponent`) | 形式検証済み | `Lucchini.CrownF4.exponent_eq_sixty` | — |
+| 具体的冠積のfull-rank翻訳元の平方が1になる (`crown-f4-good-square`) | 形式検証済み | `Lucchini.CrownF4.good_pow_two` | — |
+| 具体的F₄冠積は2元では生成できない (`crown-f4-no-generating-pair`) | 形式検証済み | `Lucchini.CrownF4.no_generating_pair` | — |
+| 指数が15の倍数でfull-rank翻訳を含む部分群は具体的冠積全体 (`crown-f4-full-good-subgroup`) | 形式検証済み | `Lucchini.CrownF4.full_of_exponent_fifteen_and_good` | — |
+| 証明書が使う3元が具体的F₄冠積を生成する (`crown-f4-certificate-marks`) | 形式検証済み | `Lucchini.CrownF4.certificate_marks_generate` | — |
+| 証明書の2列と補群行列を詰めたキーが具体的冠積を区別する (`crown-f4-key-injective`) | 形式検証済み | `Lucchini.CrownF4.crownKey_injective` | — |
+| 具体的冠積のCayley積が列行列の作用公式と一致する (`crown-f4-cayley-step`) | 形式検証済み | `Lucchini.CrownF4.crown_translation_mul` | — |
+| 4乗ノルムの混合条件をビット行検査から導く (`crown-packed-mixed-row-soundness`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.PackedBinaryRows.fourfold_mixed_of_check` | — |
+| 正負のCayley歩行はラベル付き群の成分を正しく評価する (`labelled-crown-cayley-walk`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.LabelledCayleyReplay.eval_left` | — |
+| 2バイト符号への群演算の実装が具体的冠積と一致する (`crown-f4-packed-key-product`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.CrownF4.mulKey_spec` | `crown-f4-cayley-step` (参照確認済み) |
+| ビット列で符号化したCayley歩行が具体的な群の積と一致する (`crown-f4-encoded-word-evaluation`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.BinaryCrownLabels.crown_wordBits_spec` | `labelled-crown-cayley-walk` (参照確認済み) |
+| 2辺の実データ条件から位数8の証人を得る (`core20-positive-mark-local`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.BinaryCrownLabels.core20_mark_order_eight` | `crown-f4-good-square` (参照確認済み) |
+| 具体的証明書の全禁止4乗の座標を確認する (`core20-forbidden-label-coordinates`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 未解決 | — | `crown-f4-encoded-word-evaluation` (予定), `crown-packed-mixed-row-soundness` (予定) |
+| 具体的冠積と位数8の証人を接続し残りを禁止4乗座標に帰着する (`core20-coordinate-refutation-interface`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み・依存未解消 | `Lucchini.CrownCore20Interface.notKourovka_of_core20_coordinates` | `selective-crown-refutation-interface` (参照確認済み), `core20-positive-mark-local` (参照確認済み), `crown-f4-exponent` (参照確認済み), `crown-f4-no-generating-pair` (参照確認済み), `crown-f4-full-good-subgroup` (参照確認済み), `crown-f4-good-square` (参照確認済み), `core20-forbidden-label-coordinates` (予定) |
+| 証明書キー上の禁止元判定と具体的冠積の条件が同値 (`crown-f4-bad-key-test`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.CrownF4.badKey_spec` | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
