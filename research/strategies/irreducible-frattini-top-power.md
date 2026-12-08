@@ -36,8 +36,25 @@ If Φ is elementary abelian of dimension four and L/J is trivial, the preceding 
 
 The natural-module calculation cannot be applied unchanged to the four-dimensional Hermitian-matrix module T (Steinberg model): H acts by X↦h X h†, where † means transpose with Frobenius square. For W=(u,v), define q(u,v)=u u†+v v† and F(X)=det X∈F2. Both are quadratic over F2 (F2-valued determinant in Hermitian coordinates), q is H-equivariant, and F(q(w))=det(w)^3: zero for every BAD translation, one for every GOOD translation. Thus the abstract quadratic constraints of §3 alone do not eliminate T. This is not an actual group extension or counterexample to 20.49; additional group constraints must be used. The script also enumerates the 16 equivariant quadratic maps to T and finds 10 admitting a scalar quadratic detector, without requiring that detector to come from a group.
 
+
+## 6. Stronger exclusion: all irreducible class-two Frattini modules
+
+The apparent Hermitian obstruction in §5 can be removed by retaining an actual group-lift order constraint discarded in §3. This strengthens the natural-module result to every nontrivial irreducible V, for any characteristic-two field D; the computation is no longer needed for the exclusion.
+
+Keep K class at most two, F:V→Ω1(Z(K)) the quadratic top-power map constructed in §3, and let B_F denote its polarization, a G-equivariant alternating bilinear map. Put R=rad B_F and S={v∈R:F(v)=0}. Both R and S are G-invariant subspaces: on R, F is linear. For a rank-one translation w, choose a BAD element b=(v,h) with b²=w as in §2 and a lift t of b. Then t^m=1, so t⁴∈K has order dividing m/4 (including m=4). When W fixes V, the well-defined square map q of §3 satisfies q(w)=t⁴Φ. Consequently
+* F(q(w))=(t⁴)^(m/2)=1;
+* B_F(q(w),kΦ)=[k,t⁴]^binom(m/2,2)=1 for every k∈K, because K is class two and [k,t⁴] has order dividing m/4, while binom(m/2,2) is a multiple of m/4.
+
+Thus q(w) belongs to S for every rank≤1 w. Since S lies in the radical and F kills S, F descends to a quadratic map on V/S. The H-equivariant quadratic map q mod S vanishes on rank≤1, so by the determinant factorization in §1 its image lies in (V/S)^H. The GOOD witness has F(q(w0))≠0 and therefore q(w0)+S≠0. This proves the following stronger necessary condition:
+
+**If K has class at most two and W acts trivially on V=K/Φ(K), then (V/S)^H must be nonzero for a selective extension, where S=rad(B_F)∩ker F. In particular V must have a trivial H-composition factor.**
+
+If V is nontrivial irreducible as Q-module, W acts trivially on V and V is nontrivial irreducible for H, so no such factor exists. This excludes all class-two kernels with nontrivial irreducible generator module, at every m, including the Hermitian/Steinberg module; no central Φ or small-kernel hypothesis is required. In the Hermitian example of §5 the determinant polarization is nondegenerate and q is nonzero on rank-one matrices, so it violates precisely the new radical constraint. It remains a valid obstruction to the *weaker* argument only.
+
+More generally, if W does not fix V, the subspace S is still defined and the rank-one constraint still applies to the specific square of a lift t of a BAD order-four element. In G/Φ, varying t by k∈K changes t⁴Φ by (1+b+b²+b³)(kΦ), with b acting on V by conjugation. Every such fourth power also has order dividing m/4 in K, hence the norm operator 1+b+b²+b³ vanishes on V/S. This connects the stronger reduction to #48/#72 without asserting that their computed relations are sufficient. The next obstacle is the action of W on V/S and possible trivial H-composition factors.
+
 ## Verification / handoff
 
 Python 3.13.5 exact bit computations: nullity four in both modules; 0/16 natural maps and 10/16 Hermitian maps admit a scalar quadratic detector; explicit Hermitian identity checked on all 256 W elements and 15360 action values. These are finite checks of auxiliary identities, not a search of finite groups or verification of the paper proof. No GAP enumeration. Lean/Lake/Elan/GAP unavailable, direct git DNS failed; repository cache/tests/verifier not run. No graph or Target/Result edits; no formal/linked promotion. Independent review #5 required.
 
-First remaining goal: rule out the Hermitian-module branch using relations on actual lifts (not only the quadratic pair), or handle class-two kernels with reducible V and general higher-class kernels. A useful next formalization is the general determinant-factorization lemma of §1, followed by the top-power criterion. Reproduce: python3 Lucchini/Research/irreducible_frattini_quadratic_check.py; on configured checkout lake exe cache get && python3 -m unittest discover -s tests && python3 scripts/verify.py. Do not close #1 or #3.
+First remaining goal: for class-two K with reducible V, handle W-action on V/S and the possible H-fixed square-image there; then general higher-class kernels. The Hermitian irreducible branch is excluded by §6. A useful next formalization is the general determinant-factorization lemma of §1, followed by the top-power criterion. Reproduce: python3 Lucchini/Research/irreducible_frattini_quadratic_check.py; on configured checkout lake exe cache get && python3 -m unittest discover -s tests && python3 scripts/verify.py. Do not close #1 or #3.
