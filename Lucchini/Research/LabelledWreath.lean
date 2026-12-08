@@ -84,4 +84,41 @@ theorem labelledProjection_ker_pow {I : Type*} (g : I → Q) (l : I → Q → K)
     a ^ m = 1 :=
   Subtype.ext (labelledWreath_pow_eq_one_of_right_one a.val ha m hK)
 
+theorem labelledWreath_four_at_root (a : LabelledWreath Q K)
+    (hbase : a.right ^ 2 = 1) (hroot : a.left 1 = 1) :
+    (a ^ 4).left 1 = (a.left a.right) ^ 2 := by
+  have hr : (a ^ 2).right = 1 := by
+    change SemidirectProduct.rightHom (a ^ 2) = 1
+    rw [map_pow]
+    exact hbase
+  have hl : (a ^ 2).left 1 = a.left a.right := by
+    rw [pow_two, labelledWreath_mul_left, hroot, one_mul, one_mul]
+  rw [show (4 : ℕ) = 2*2 from rfl, pow_mul, pow_two, labelledWreath_mul_left, hr,
+    mul_one, hl, ← pow_two]
+
+def labelledMark {I : Type*} (g : I → Q) (l : I → Q → K) (i : I) :
+    labelledExtension g l :=
+  ⟨⟨l i, g i⟩, Subgroup.subset_closure ⟨i,rfl⟩⟩
+
+/-- Only the labels on the first two edges of the marked orbit are needed
+to verify an order-eight witness. The entire certificate is needed for
+the forbidden-power hypotheses, but not for this positive witness. -/
+theorem labelledMark_order_eight {I : Type*} (g : I → Q) (l : I → Q → K) (i : I)
+    (hbase : g i ^ 2 = 1) (hroot : l i 1 = 1)
+    (hlabel : l i (g i) ^ 2 ≠ 1) (hK : ∀ k : K, k ^ 4 = 1) :
+    orderOf (labelledMark g l i) = 8 := by
+  let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
+  let a := labelledMark g l i
+  have hπ : labelledProjection g l (a ^ 2) = 1 := by
+    rw [map_pow]
+    exact hbase
+  have h8 : (a ^ 2) ^ 4 = 1 := labelledProjection_ker_pow g l 4 hK _ hπ
+  change orderOf a = 8
+  apply orderOf_eq_prime_pow (p := 2) (n := 2)
+  · intro h
+    have h' := congrArg (fun b : labelledExtension g l => b.val.left 1) h
+    change ((a.val ^ 4).left 1) = 1 at h'
+    exact hlabel ((labelledWreath_four_at_root a.val hbase hroot).symm.trans h')
+  · simpa only [← pow_mul, Nat.reduceMul, Nat.reduceAdd, Nat.reducePow] using h8
+
 end Lucchini
