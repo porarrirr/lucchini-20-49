@@ -16,6 +16,14 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "semisimple-crown-kernel-exclusion": {
+      "title": "臨界アーベル crown の非可換単純群直積核を排除する",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "[証明候補](research/strategies/semisimple-crown-kernel-cycle.md)",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
