@@ -301,10 +301,10 @@
       "linked": []
     },
     "g0-direction-fixing-coordinate": {
-      "title": "共通の中心方向を固定すれば座標準同型を得る",
+      "title": "共通の中心方向を固定すれば余サイクル全体を固定する",
       "issue": 5,
       "state": "formal",
-      "declaration": "Lucchini.G0FixedDirection.fixedPointHom",
+      "declaration": "Lucchini.G0FixedDirection.fixes_table_of_direction",
       "module": "Lucchini.Research.G0FixedDirection",
       "depends_on": [],
       "linked": []
