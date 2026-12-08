@@ -19,6 +19,14 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| F₄の2ビット乗法が証明書の符号化と一致する (`crown-f4-field-encoding`) | 形式検証済み | `Lucchini.CrownF4.encode_mul` | — |
+| 位数15360の具体的冠積の指数は60 (`crown-f4-exponent`) | 形式検証済み | `Lucchini.CrownF4.exponent_eq_sixty` | — |
+| 具体的冠積のfull-rank翻訳元の平方が1になる (`crown-f4-good-square`) | 形式検証済み | `Lucchini.CrownF4.good_pow_two` | — |
+| 具体的F₄冠積は2元では生成できない (`crown-f4-no-generating-pair`) | 形式検証済み | `Lucchini.CrownF4.no_generating_pair` | — |
+| 指数が15の倍数でfull-rank翻訳を含む部分群は具体的冠積全体 (`crown-f4-full-good-subgroup`) | 形式検証済み | `Lucchini.CrownF4.full_of_exponent_fifteen_and_good` | — |
+| 証明書が使う3元が具体的F₄冠積を生成する (`crown-f4-certificate-marks`) | 形式検証済み | `Lucchini.CrownF4.certificate_marks_generate` | — |
+| 証明書の2列と補群行列を詰めたキーが具体的冠積を区別する (`crown-f4-key-injective`) | 形式検証済み | `Lucchini.CrownF4.crownKey_injective` | — |
+| 具体的冠積のCayley積が列行列の作用公式と一致する (`crown-f4-cayley-step`) | 形式検証済み | `Lucchini.CrownF4.crown_translation_mul` | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 

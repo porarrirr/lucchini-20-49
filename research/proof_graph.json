@@ -16,6 +16,70 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "crown-f4-field-encoding": {
+      "title": "F₄の2ビット乗法が証明書の符号化と一致する",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.encode_mul",
+      "module": "Lucchini.Research.CrownF4",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-f4-exponent": {
+      "title": "位数15360の具体的冠積の指数は60",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.exponent_eq_sixty",
+      "module": "Lucchini.Research.CrownF4",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-f4-good-square": {
+      "title": "具体的冠積のfull-rank翻訳元の平方が1になる",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.good_pow_two",
+      "module": "Lucchini.Research.CrownF4",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-f4-no-generating-pair": {
+      "title": "具体的F₄冠積は2元では生成できない",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.no_generating_pair",
+      "module": "Lucchini.Research.CrownF4Generation",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-f4-full-good-subgroup": {
+      "title": "指数が15の倍数でfull-rank翻訳を含む部分群は具体的冠積全体",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.full_of_exponent_fifteen_and_good",
+      "module": "Lucchini.Research.CrownF4SmallIndex",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-f4-certificate-marks": {
+      "title": "証明書が使う3元が具体的F₄冠積を生成する",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.certificate_marks_generate",
+      "module": "Lucchini.Research.CrownF4SmallIndex",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-f4-key-injective": {
+      "title": "証明書の2列と補群行列を詰めたキーが具体的冠積を区別する",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.crownKey_injective",
+      "module": "Lucchini.Research.CrownF4Encoding",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-f4-cayley-step": {
+      "title": "具体的冠積のCayley積が列行列の作用公式と一致する",
+      "state": "formal",
+      "declaration": "Lucchini.CrownF4.crown_translation_mul",
+      "module": "Lucchini.Research.CrownF4Encoding",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
