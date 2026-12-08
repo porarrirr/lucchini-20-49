@@ -237,7 +237,25 @@ function selftest(){
  assert(reps(Qc).length>15);
  for(const k of [1,2])for(const c of [norm]){let letters=0;assert(c.scan(power([k],k===1?3:5),()=>letters++)===0);assert(letters===0,"torsion relation not collapsed")}
  for(const c of [free,norm])for(const i of [0,1,2,c.n-1]){const m=[];assert(c.scan(c.basis(i),(j,s)=>m.push([j,s]))===0);assert(m.length===1&&m[0][0]===i&&m[0][1]===1)}
- return {toyRank:n, rejected, linearCases, parityCases:65536, crownMarking:Qc.gen, freeRank:free.n,normalizedRank:norm.n,forbiddenClasses:reps(Qc).length};
+ // Actual-crown regression: compare the raw signed Schreier word of a
+ // translated Cayley path with the freely reduced reconstructed power(s).
+ const ci=new Map(free.edges.map((e,i)=>[e,i])),freered=w=>{const a=[];for(const x of w){if(a.length&&a[a.length-1]===-x)a.pop();else a.push(x)}return a};
+ const walk=(start,w)=>{let q=start;const edges=[];for(const s of w){const k=Math.abs(s)-1,v=Qc.mul(q,s>0?Qc.gen[k]:Qc.inv(Qc.gen[k]));edges.push(s>0?3*q+k+1:-(3*v+k+1));q=v}assert(q===start);return edges};
+ let crownPaths=0,pairPaths=0;
+ const checkPath=(start,w)=>{
+   const path=walk(start,w),decoded=decodePath(free,path),left=[],right=[];
+   for(const e of path){const i=ci.get(Math.abs(e)-1);if(i!==undefined)left.push(Math.sign(e)*(i+1))}
+   for(const base of decoded)assert(free.scan(power(base,4),(i,s)=>right.push(s*(i+1)))===0);
+   assert(freered(left).join()===freered(right).join(),"Schreier reconstruction mismatch");
+ };
+ let firstBad;
+ for(let q=1;q<Qc.N;q++){
+   const p=Qc.mul(q,q);if(Qc.good(q)||Qc.mul(p,p)!==0)continue;
+   const w=free.path(q),start=(q*7919)%Qc.N;checkPath(start,power(w,4));crownPaths++;
+   if(!firstBad)firstBad=w;
+   if(pairPaths<256){checkPath(start,[...power(w,4),...power(invword(firstBad),4)]);pairPaths++}
+ }
+ return {toyRank:n, rejected, linearCases, parityCases:65536,crownPaths,pairPaths, crownMarking:Qc.gen, freeRank:free.n,normalizedRank:norm.n,forbiddenClasses:reps(Qc).length};
 }
 return {crown,cover,verify96,verify74,assemble96,read96Log,selftest};
 }
