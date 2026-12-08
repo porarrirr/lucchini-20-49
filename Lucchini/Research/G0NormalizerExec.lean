@@ -1,6 +1,10 @@
-import Lucchini.Research.G0ActualBase
-import Lucchini.Research.G0ActualActions
-import Lucchini.Research.G0CertificateEval
+module
+
+public import Lucchini.Research.G0ActualBase
+public import Lucchini.Research.G0ActualActions
+public import Lucchini.Research.G0CertificateEval
+
+@[expose] public section
 
 namespace Lucchini.ActualG0Data
 

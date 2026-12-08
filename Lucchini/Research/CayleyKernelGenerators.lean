@@ -1,4 +1,8 @@
-import Lucchini.Target
+module
+
+public import Lucchini.Target
+
+@[expose] public section
 
 namespace Lucchini
 

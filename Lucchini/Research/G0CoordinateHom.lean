@@ -1,4 +1,8 @@
-import Lucchini.Research.BinaryCocycleGroup
+module
+
+public import Lucchini.Research.BinaryCocycleGroup
+
+@[expose] public section
 
 namespace Lucchini.G0CoordinateHom
 

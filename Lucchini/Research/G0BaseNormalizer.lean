@@ -1,5 +1,9 @@
-import Lucchini.Research.G0ActualBase
-import Lucchini.Research.CrownShortPresentation
+module
+
+public import Lucchini.Research.G0ActualBase
+public import Lucchini.Research.CrownShortPresentation
+
+@[expose] public section
 
 namespace Lucchini.ActualG0Data
 

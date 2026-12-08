@@ -1,4 +1,8 @@
-import Lucchini.Research.G0PackedObligations
+module
+
+public import Lucchini.Research.G0PackedObligations
+
+@[expose] public section
 
 namespace Lucchini.G0ChecksPlan
 

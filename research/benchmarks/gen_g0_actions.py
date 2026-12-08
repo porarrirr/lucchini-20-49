@@ -42,7 +42,7 @@ def main():
     def mul(a, b):
         return (a ^ b) ^ (cocycle[(a % 8) * 8 + b % 8] << 3)
 
-    print("namespace Lucchini.ActualG0Data")
+    print("module\n\n@[expose] public section\n\nnamespace Lucchini.ActualG0Data")
     print("def actionRows (i : Fin 3) : Array Nat := match i.val with")
     for i, q in enumerate(data[60:63]):
         a = data[127 + i * n]

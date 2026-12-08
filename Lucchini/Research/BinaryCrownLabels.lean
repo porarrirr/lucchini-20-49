@@ -1,7 +1,11 @@
-import Lucchini.Research.BilinearCentralGroup
-import Lucchini.Research.LabelledWreath
-import Lucchini.Research.CrownF4PackedWalk
-import Lucchini.Research.PackedBinaryRows
+module
+
+public import Lucchini.Research.BilinearCentralGroup
+public import Lucchini.Research.LabelledWreath
+public import Lucchini.Research.CrownF4PackedWalk
+public import Lucchini.Research.PackedBinaryRows
+
+@[expose] public section
 
 namespace Lucchini.BinaryCrownLabels
 

@@ -111,9 +111,9 @@ def enumerate_witnesses():
 
 def render():
     reps, rows, ws = enumerate_witnesses()
-    print("import Lucchini.Research.G0BadKeys")
+    print("module\n\npublic import Lucchini.Research.G0BadKeys")
     print()
-    print("namespace Lucchini.G0BadClassData")
+    print("@[expose] public section\n\nnamespace Lucchini.G0BadClassData")
     print()
     print("open G0BadKeys")
     print()

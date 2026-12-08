@@ -1,4 +1,8 @@
-import Lucchini.Research.CrownF4SmallIndex
+module
+
+public import Lucchini.Research.CrownF4SmallIndex
+
+@[expose] public section
 
 namespace Lucchini.CrownF4
 

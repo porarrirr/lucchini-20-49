@@ -1,4 +1,8 @@
-import Lucchini.Research.LabelledWreath
+module
+
+public import Lucchini.Research.LabelledWreath
+
+@[expose] public section
 
 namespace Lucchini.WreathLeftCoordinate
 

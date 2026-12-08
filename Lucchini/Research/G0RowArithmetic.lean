@@ -1,7 +1,11 @@
-import Lucchini.Research.G0CertificateLanes
-import Lucchini.Research.G0RowWarp
-import Lucchini.Research.G0CertificateEval
-import Lucchini.Research.G0FixedDirection
+module
+
+public import Lucchini.Research.G0CertificateLanes
+public import Lucchini.Research.G0RowWarp
+public import Lucchini.Research.G0CertificateEval
+public import Lucchini.Research.G0FixedDirection
+
+@[expose] public section
 
 namespace Lucchini.G0RowArithmetic
 

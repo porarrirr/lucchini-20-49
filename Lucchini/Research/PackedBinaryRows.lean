@@ -1,6 +1,10 @@
-import Lucchini.Research.PackedBinaryExec
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Lucchini.Research.PackedBinaryExec
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.BigOperators.Fin
+
+@[expose] public section
 
 namespace Lucchini.PackedBinaryRows
 

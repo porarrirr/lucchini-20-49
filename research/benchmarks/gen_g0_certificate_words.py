@@ -129,8 +129,8 @@ def main():
     def lean_word(xs):
         return "[" + ",".join(f"({abs(x)%3},{str(x<0).lower()})" for x in xs) + "]"
 
-    print("import Lucchini.Research.G0CertificateEval")
-    print("\nnamespace Lucchini.G0CertificateWords\n")
+    print("module\n\npublic import Lucchini.Research.G0CertificateEval")
+    print("\n@[expose] public section\n\nnamespace Lucchini.G0CertificateWords\n")
     print("open G0CertificateEval\n")
     print("def badWords : Array Word := #[")
     print(",\n".join("  " + lean_word(path[v]) for v in bad))

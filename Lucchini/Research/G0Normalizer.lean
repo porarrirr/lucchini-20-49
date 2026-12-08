@@ -1,5 +1,9 @@
-import Lucchini.Research.G0FixedDirection
-import Lucchini.Research.CrownShortPresentation
+module
+
+public import Lucchini.Research.G0FixedDirection
+public import Lucchini.Research.CrownShortPresentation
+
+@[expose] public section
 
 namespace Lucchini.G0Normalizer
 

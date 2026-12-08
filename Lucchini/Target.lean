@@ -7,7 +7,11 @@ You may obtain a copy of the License at
 
     https://www.apache.org/licenses/LICENSE-2.0
 -/
-import Mathlib.GroupTheory.Exponent
+module
+
+public import Mathlib.GroupTheory.Exponent
+
+@[expose] public section
 
 namespace Kourovka.«20.49»
 

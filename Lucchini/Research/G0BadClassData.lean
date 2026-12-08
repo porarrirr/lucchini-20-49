@@ -1,4 +1,8 @@
-import Lucchini.Research.G0BadKeys
+module
+
+public import Lucchini.Research.G0BadKeys
+
+@[expose] public section
 
 namespace Lucchini.G0BadClassData
 

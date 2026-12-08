@@ -1,10 +1,14 @@
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.QuadraticAlgebra.Basic
-import Mathlib.Data.ZMod.Basic
-import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.GroupTheory.Exponent
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-import Mathlib.LinearAlgebra.Prod
+module
+
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.QuadraticAlgebra.Basic
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Prod
+
+@[expose] public section
 
 namespace Lucchini.CrownF4
 

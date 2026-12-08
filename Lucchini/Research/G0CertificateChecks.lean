@@ -1,5 +1,9 @@
-import Lucchini.Research.G0CertificateWords
-import Lucchini.Research.G0ActualBase
+module
+
+public import Lucchini.Research.G0CertificateWords
+public import Lucchini.Research.G0ActualBase
+
+@[expose] public section
 
 namespace Lucchini.G0CertificateChecks
 

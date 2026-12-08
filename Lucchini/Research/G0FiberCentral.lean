@@ -1,6 +1,10 @@
-import Lucchini.Research.G0CertificateChecks
-import Lucchini.Research.G0BadLifts
-import Lucchini.Research.G0BaseNormalizer
+module
+
+public import Lucchini.Research.G0CertificateChecks
+public import Lucchini.Research.G0BadLifts
+public import Lucchini.Research.G0BaseNormalizer
+
+@[expose] public section
 
 namespace Lucchini.ActualG0Data
 

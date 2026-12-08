@@ -1,7 +1,11 @@
-import Lucchini.Research.G0BadClasses
-import Lucchini.Research.G0FiberCentral
-import Lucchini.Research.G0NormalizerExec
-import Lucchini.Research.G0ShortRelations
+module
+
+public import Lucchini.Research.G0BadClasses
+public import Lucchini.Research.G0FiberCentral
+public import Lucchini.Research.G0NormalizerExec
+public import Lucchini.Research.G0ShortRelations
+
+@[expose] public section
 
 namespace Lucchini.ActualG0Data
 

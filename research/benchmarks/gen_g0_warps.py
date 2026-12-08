@@ -48,8 +48,13 @@ def main():
     moves += [(x,65) for x in (1,16,17,18,19)]
     moves += [(x,20) for x in (0,1,2,3,16,17,18,19,32,33,34,35,48,49,50,51)]
     programs = [stages(x,h) for x,h in moves]
-    print("""import Lucchini.Research.G0Moves
-import Lucchini.Research.G0RowWarp
+    print("""module
+
+public import Lucchini.Research.G0Moves
+public import Lucchini.Research.G0RowWarp
+
+@[expose] public section
+
 namespace Lucchini.G0CrownWarp
 open G0CertificateLanes G0RowWarp""")
     for op in sorted({op for program in programs for op in program}):
@@ -58,7 +63,7 @@ open G0CertificateLanes G0RowWarp""")
             y = apply(op,x)
             groups[0 if y > x else 1 if y < x else 2].append(x)
         a,b,c = map(gather,groups)
-        print(f"private def {name(op)} : Stage := ⟨{1 << op[0]}, {a}, {b}, {c}⟩")
+        print(f"def {name(op)} : Stage := ⟨{1 << op[0]}, {a}, {b}, {c}⟩")
     print("def program (i : Fin 26) : List Stage := match i.val with")
     for i,program in enumerate(programs):
         print(f"  | {i} => [" + ",".join(map(name,program)) + "]")

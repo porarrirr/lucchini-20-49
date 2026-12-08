@@ -1,8 +1,12 @@
-import Lucchini.Research.CayleyKernelGenerators
-import Lucchini.Research.CrownF4Generation
-import Lucchini.Research.CrownF4SmallIndex
-import Lucchini.Research.CrownShortPresentation
-import Lucchini.Research.LabelledWreath
+module
+
+public import Lucchini.Research.CayleyKernelGenerators
+public import Lucchini.Research.CrownF4Generation
+public import Lucchini.Research.CrownF4SmallIndex
+public import Lucchini.Research.CrownShortPresentation
+public import Lucchini.Research.LabelledWreath
+
+@[expose] public section
 
 namespace Lucchini.G0WreathCriterion
 

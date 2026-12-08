@@ -1,5 +1,9 @@
-import Lucchini.Research.BinaryCrownLabels
-import Lucchini.Research.CayleyKernelGenerators
+module
+
+public import Lucchini.Research.BinaryCrownLabels
+public import Lucchini.Research.CayleyKernelGenerators
+
+@[expose] public section
 
 namespace Lucchini.CrownCore20Interface
 

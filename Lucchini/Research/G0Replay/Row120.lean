@@ -1,4 +1,8 @@
-import Lucchini.Research.G0ChecksPlan
+module
+
+public import Lucchini.Research.G0ChecksPlan
+
+@[expose] public section
 
 namespace Lucchini.G0Replay
 

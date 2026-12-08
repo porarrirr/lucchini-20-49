@@ -1,5 +1,10 @@
-import Lucchini.Research.G0FixedDirection
-import Lucchini.Research.G0RowArithmetic
+module
+
+public import Lucchini.Research.G0FixedDirection
+public import Lucchini.Research.G0RowArithmetic
+
+@[expose] public section
+
 namespace Lucchini.ActualG0Data
 open CrownG0Packing G0FixedDirection
 open G0RowArithmetic (Row label valid mask)

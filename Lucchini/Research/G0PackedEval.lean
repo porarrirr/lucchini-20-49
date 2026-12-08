@@ -1,5 +1,9 @@
-import Lucchini.Research.G0CrownWarpSound
-import Lucchini.Research.G0Endpoint
+module
+
+public import Lucchini.Research.G0CrownWarpSound
+public import Lucchini.Research.G0Endpoint
+
+@[expose] public section
 
 namespace Lucchini.G0PackedEval
 

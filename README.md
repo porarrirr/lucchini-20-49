@@ -8,6 +8,10 @@ Kourovka Notebook 20.49 の問いは、任意の有限群に、その群と同�
 
 ## ビルドと検証
 
+このブランチは Palomar への登録用です。`Challenge.lean` に元の命題の否定を記載し、`Solution.lean` で同じ命題を証明します。両者の照合は、Linux で bubblewrap を用意して `lake exe cache get` と `lake comparator` を実行します。
+
+以下は、元の研究ブランチで使う検証手順です。
+
 [Elan](https://lean-lang.org/install/) と Python 3.9 以降を用意して、リポジトリのルートで実行します。ローカルと CI は、`lean-toolchain` に指定した Lean v4.36.0 と、`lake-manifest.json` に固定した Mathlib v4.36.0 を使用します。
 
 ```sh

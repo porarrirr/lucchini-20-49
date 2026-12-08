@@ -1,9 +1,13 @@
-import Mathlib.Algebra.Group.TypeTags.Finite
-import Mathlib.GroupTheory.NoncommPiCoprod
-import Mathlib.Algebra.Field.ZMod
-import Lucchini.Research.Triangle235
-import Mathlib.GroupTheory.Index
-import Mathlib.GroupTheory.QuotientGroup.Basic
+module
+
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.GroupTheory.NoncommPiCoprod
+public import Mathlib.Algebra.Field.ZMod
+public import Lucchini.Research.Triangle235
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+
+@[expose] public section
 
 namespace Lucchini.CrownShortPresentation
 

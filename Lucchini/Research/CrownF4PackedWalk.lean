@@ -1,5 +1,9 @@
-import Lucchini.Research.CrownF4Encoding
-import Lucchini.Research.LabelledCayleyReplay
+module
+
+public import Lucchini.Research.CrownF4Encoding
+public import Lucchini.Research.LabelledCayleyReplay
+
+@[expose] public section
 
 namespace Lucchini.CrownF4
 

@@ -1,4 +1,8 @@
-import Lucchini.Research.G0CertificateEval
+module
+
+public import Lucchini.Research.G0CertificateEval
+
+@[expose] public section
 
 namespace Lucchini.G0CertificateWords
 

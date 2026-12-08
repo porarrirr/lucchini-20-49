@@ -1,4 +1,8 @@
-import Lucchini.Research.CrownF4
+module
+
+public import Lucchini.Research.CrownF4
+
+@[expose] public section
 
 namespace Lucchini.CrownF4
 

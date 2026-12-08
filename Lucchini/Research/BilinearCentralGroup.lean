@@ -1,5 +1,9 @@
-import Mathlib.GroupTheory.Exponent
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 namespace Lucchini
 

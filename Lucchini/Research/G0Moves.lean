@@ -1,4 +1,9 @@
-import Lucchini.Research.CrownF4PackedWalk
+module
+
+public import Lucchini.Research.CrownF4PackedWalk
+
+@[expose] public section
+
 namespace Lucchini.G0Moves
 open CrownF4 LabelledCayleyReplay
 

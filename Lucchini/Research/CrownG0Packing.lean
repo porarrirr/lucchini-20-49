@@ -1,5 +1,9 @@
-import Lucchini.Research.BinaryCocycleGroup
-import Lucchini.Research.PackedBinaryRows
+module
+
+public import Lucchini.Research.BinaryCocycleGroup
+public import Lucchini.Research.PackedBinaryRows
+
+@[expose] public section
 
 namespace Lucchini.CrownG0Packing
 

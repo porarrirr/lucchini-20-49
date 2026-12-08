@@ -1,5 +1,9 @@
-import Lucchini.Research.G0CoordinateHom
-import Lucchini.Research.CrownG0Packing
+module
+
+public import Lucchini.Research.G0CoordinateHom
+public import Lucchini.Research.CrownG0Packing
+
+@[expose] public section
 
 namespace Lucchini.G0PackedCoordinate
 

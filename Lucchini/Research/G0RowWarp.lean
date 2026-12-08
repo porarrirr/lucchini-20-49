@@ -1,4 +1,8 @@
-import Lucchini.Research.G0CertificateLanes
+module
+
+public import Lucchini.Research.G0CertificateLanes
+
+@[expose] public section
 
 namespace Lucchini.G0RowWarp
 

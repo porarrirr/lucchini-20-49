@@ -1,5 +1,9 @@
-import Lucchini.Research.CrownF4Span
-import Mathlib.GroupTheory.IndexNormal
+module
+
+public import Lucchini.Research.CrownF4Span
+public import Mathlib.GroupTheory.IndexNormal
+
+@[expose] public section
 
 namespace Lucchini.CrownF4
 

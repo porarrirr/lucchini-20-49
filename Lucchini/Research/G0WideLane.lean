@@ -1,4 +1,8 @@
-import Lucchini.Research.G0PackedLeftWord
+module
+
+public import Lucchini.Research.G0PackedLeftWord
+
+@[expose] public section
 
 namespace Lucchini.G0WideLane
 

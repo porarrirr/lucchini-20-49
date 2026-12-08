@@ -1,4 +1,8 @@
-import Lucchini.Research.CrownF4Cocycle
+module
+
+public import Lucchini.Research.CrownF4Cocycle
+
+@[expose] public section
 
 namespace Lucchini.CrownF4
 

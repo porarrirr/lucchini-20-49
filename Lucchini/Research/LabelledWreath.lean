@@ -1,5 +1,9 @@
-import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.GroupTheory.Exponent
+module
+
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.GroupTheory.Exponent
+
+@[expose] public section
 
 namespace Lucchini
 

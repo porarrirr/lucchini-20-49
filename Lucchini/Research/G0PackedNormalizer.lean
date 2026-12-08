@@ -1,4 +1,8 @@
-import Lucchini.Research.G0Normalizer
+module
+
+public import Lucchini.Research.G0Normalizer
+
+@[expose] public section
 
 namespace Lucchini.G0PackedNormalizer
 

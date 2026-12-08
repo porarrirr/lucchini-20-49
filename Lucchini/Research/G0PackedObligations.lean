@@ -1,5 +1,9 @@
-import Lucchini.Research.G0PackedEval
-import Lucchini.Research.G0PackedNormalizer
+module
+
+public import Lucchini.Research.G0PackedEval
+public import Lucchini.Research.G0PackedNormalizer
+
+@[expose] public section
 
 namespace Lucchini.G0PackedObligations
 

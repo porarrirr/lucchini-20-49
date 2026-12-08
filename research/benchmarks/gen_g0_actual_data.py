@@ -21,8 +21,8 @@ def main():
     keys = data[:60]
     if len(set(keys)) != 60 or keys[0] != 65 or data[60:63] != [512, 768, 65]:
         parser.error("unexpected crown marking")
-    print("import Lucchini.Research.G0FixedDirection")
-    print("import Lucchini.Research.G0RowArithmetic")
+    print("module\n\npublic import Lucchini.Research.G0FixedDirection")
+    print("public import Lucchini.Research.G0RowArithmetic\n\n@[expose] public section\n")
     print("namespace Lucchini.ActualG0Data")
     print("open CrownG0Packing G0FixedDirection")
     print("open G0RowArithmetic (Row label valid mask)")

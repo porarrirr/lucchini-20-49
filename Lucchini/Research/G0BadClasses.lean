@@ -1,4 +1,8 @@
-import Lucchini.Research.G0BadClassData
+module
+
+public import Lucchini.Research.G0BadClassData
+
+@[expose] public section
 
 namespace Lucchini.G0BadClasses
 
@@ -6,7 +10,7 @@ open CrownF4 G0BadKeys G0BadClassData
 
 set_option maxRecDepth 12000
 
-private theorem valid_representatives :
+theorem valid_representatives :
     ∀ i : Fin 21, validKey (repKey i.val) = true := by decide +kernel
 
 def badReps (i : Fin 21) : Q :=

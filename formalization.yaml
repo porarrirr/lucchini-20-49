@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An exponent-120 counterexample to Kourovka Notebook Problem 20.49"
+  description: >-
+    A Lean 4 formalization of a negative answer to Andrea Lucchini's question
+    about exponents of finite groups. The proof constructs a finite subgroup of
+    a labelled wreath product with exponent 120 and proves that no two of its
+    elements generate a subgroup of exponent 120.
+  authors:
+    - "Nomura Haruto"
+  responsible_maintainers:
+    - "Nomura Haruto"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.GR", "math.LO"]
+  msc2020: ["20D60", "20E22"]
+
+sources:
+  - title: "The exponent-120 counterexample to Kourovka Notebook Problem 20.49"
+    type: "original-proof"
+    relationship: "other"
+    location: "https://github.com/porarrirr/lucchini-20-49/pull/162"
+    note: "The public proof development and verification record."
+  - title: "The Kourovka Notebook, Problem 20.49"
+    type: "problem book"
+    id: "arXiv:1401.0300v51"
+    location: "https://arxiv.org/html/1401.0300v51#S20"
+    contributors:
+      - name: "Andrea Lucchini"
+        role: "Problem proposer"
+    relationship: "background"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Kourovka/20_49.lean"
+    relationship: "builds-on"
+    note: "The quantified proposition is the statement of the existing Formal Conjectures entry. The submitted theorem negates it."
+
+status:
+  scope: >-
+    The submitted theorem proves the unconditional negative answer to Problem
+    20.49. Lean verifies the concrete witness through its finite certificate.
+    The computational search that produced the certificate is outside the
+    formal proof.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["OpenAI GPT-6.2 Sol"]
+      framework: "OpenAI Codex"
+      tool_setup: "Lean 4.36.0, Mathlib, Python and C++ certificate tooling, GitHub CI and Colab CPU High-RAM."
+      cost:
+        wall_time: "Total development time not tracked."
+        spend_usd: "Not tracked."
+        hardware: "Apple Silicon Mac and a Colab CPU High-RAM runtime."
+      prompting_notes: "Develop the crown-extension counterexample and verify its certificate in Lean without additional axioms."
+  spend_usd: "Not tracked."
+  notes: >-
+    AI coding agents contributed to the search, certificate tooling, and Lean
+    formalization. The listed model is confirmed for the final integration;
+    model identifiers for all earlier experiments were not tracked here.
+
+fidelity:
+  divergences: >-
+    The quantified statement agrees with the Formal Conjectures entry.
+    The theorem proves its negation, giving a negative answer to the source question.
+
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: >-
+    Compared the statement against the original question and the fixed Formal
+    Conjectures statement. The proof on PR #162 passed per-module replay on
+    Colab and fresh kernel replay on macOS. No independent human review has
+    been recorded.
+
+alignment:
+  namespace: "Lucchini.Palomar"
+  statements:
+    - source: "The Kourovka Notebook, Problem 20.49, negative answer"
+      lean: "Lucchini.Palomar.refutation"
+      module: "Solution"
+      status: "proved"
+      note: "The type negates the original universally quantified statement."
+
+acknowledgements: "Andrea Lucchini for the question and Mathlib and Formal Conjectures contributors for the library and problem statement."

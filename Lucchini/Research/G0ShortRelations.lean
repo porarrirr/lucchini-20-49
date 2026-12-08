@@ -1,6 +1,10 @@
-import Lucchini.Research.G0WreathCriterion
-import Lucchini.Research.LabelledCayleyReplay
-import Mathlib.GroupTheory.Commutator.Basic
+module
+
+public import Lucchini.Research.G0WreathCriterion
+public import Lucchini.Research.LabelledCayleyReplay
+public import Mathlib.GroupTheory.Commutator.Basic
+
+@[expose] public section
 
 namespace Lucchini.G0ShortRelations
 
@@ -126,7 +130,7 @@ theorem eval_translation_rhs (A B X : T) (r : List (Fin 8)) :
     rw [List.flatMap_cons, eval_append]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨i,rfl⟩) ih
 
-private theorem head_word (w : Word) (h : w ∈ triangleWords) : w ∈ relators := by
+theorem head_word (w : Word) (h : w ∈ triangleWords) : w ∈ relators := by
   simp only [relators, List.mem_append]
   exact Or.inl (Or.inl (Or.inl h))
 

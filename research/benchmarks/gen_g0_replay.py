@@ -13,7 +13,8 @@ CHECKS = ("normal", "relation", "fourth", "norm")
 
 def lean_header(imports):
     return "\n".join(
-        [*[f"import {name}" for name in imports], "", "namespace Lucchini.G0Replay", "",
+        ["module", "", *[f"public import {name}" for name in imports], "",
+         "@[expose] public section", "", "namespace Lucchini.G0Replay", "",
          "open G0ChecksPlan G0CertificateEval", ""]
     ) + "\n"
 

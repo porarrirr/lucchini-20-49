@@ -1,6 +1,10 @@
-import Lucchini.Research.G0CoordinateHom
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Lucchini.Research.G0CoordinateHom
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Data.ZMod.Basic
+
+@[expose] public section
 
 namespace Lucchini.G0BadLifts
 

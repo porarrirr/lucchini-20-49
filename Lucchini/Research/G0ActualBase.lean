@@ -1,5 +1,9 @@
-import Lucchini.Research.G0ActualData
-import Lucchini.Research.CrownF4SmallIndex
+module
+
+public import Lucchini.Research.G0ActualData
+public import Lucchini.Research.CrownF4SmallIndex
+
+@[expose] public section
 
 namespace Lucchini.ActualG0Data
 

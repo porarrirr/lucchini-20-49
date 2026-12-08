@@ -1,4 +1,8 @@
-import Lucchini.Research.G0CrownWarp
+module
+
+public import Lucchini.Research.G0CrownWarp
+
+@[expose] public section
 
 namespace Lucchini.G0CrownWarp
 

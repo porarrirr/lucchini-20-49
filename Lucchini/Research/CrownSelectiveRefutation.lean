@@ -1,6 +1,10 @@
-import Mathlib.GroupTheory.Exponent
-import Mathlib.GroupTheory.OrderOfElement
-import Lucchini.Target
+module
+
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.GroupTheory.OrderOfElement
+public import Lucchini.Target
+
+@[expose] public section
 
 /-!
 # Abstract selective-crown refutation of Kourovka 20.49

@@ -24,13 +24,17 @@ fourth powers for all eight parity representatives of each of the 21
 forbidden conjugacy classes. The 35 central basis checks extend the
 fourth-power property to arbitrary central coordinates by additivity.
 
-Run the verifier with Lean 4.36.0 and the locked Mathlib cache. To limit
-memory on a workstation, prebuild two row modules at a time.
+Build the Palomar submission with Lean 4.36.0 and the locked Mathlib cache.
+To limit memory on a workstation, prebuild two row modules at a time.
 
     lake exe cache get
     find Lucchini/Research/G0Replay -name 'Row*.lean' -print |
       sed 's|/|.|g; s|[.]lean$||' | sort | xargs -n 2 lake --fail-fast build
-    python3 scripts/verify.py --require-result
+    lake --fail-fast build Solution
+    lake comparator
+
+Comparator requires bubblewrap on Linux. It checks the statement in
+`Challenge.lean` against the proof in `Solution.lean`.
 
 The committed Lean certificate is enough for replay. To regenerate the
 Lean data from the frozen binary export, run the following from the

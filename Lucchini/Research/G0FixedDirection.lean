@@ -1,5 +1,9 @@
-import Lucchini.Research.G0PackedCoordinate
-import Lucchini.Research.WreathLeftCoordinate
+module
+
+public import Lucchini.Research.G0PackedCoordinate
+public import Lucchini.Research.WreathLeftCoordinate
+
+@[expose] public section
 
 namespace Lucchini.G0FixedDirection
 

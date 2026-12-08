@@ -1,4 +1,8 @@
-import Lucchini.Research.G0Replay.All
+module
+
+public import Lucchini.Research.G0Replay.All
+
+@[expose] public section
 
 namespace Lucchini.Result
 

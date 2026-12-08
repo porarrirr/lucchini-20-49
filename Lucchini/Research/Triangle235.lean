@@ -1,5 +1,9 @@
-import Mathlib.GroupTheory.Exponent
-import Mathlib.Data.List.Infix
+module
+
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.Data.List.Infix
+
+@[expose] public section
 
 namespace Lucchini.Triangle235
 

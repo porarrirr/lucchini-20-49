@@ -10,7 +10,7 @@ def main():
     moves = [(65,65),(0,84),(0,148),(0,21),(0,22)]
     moves += [(x,65) for x in (1,16,17,18,19)]
     moves += [(x,20) for x in (0,1,2,3,16,17,18,19,32,33,34,35,48,49,50,51)]
-    print("import Lucchini.Research.CrownF4PackedWalk")
+    print("module\n\npublic import Lucchini.Research.CrownF4PackedWalk\n\n@[expose] public section\n")
     print("namespace Lucchini.G0Moves\nopen CrownF4 LabelledCayleyReplay\n")
     print("def key : Fin 26 → Nat × Nat := ![" + ",".join(f"({x},{h})" for x,h in moves) + "]")
     print("def translation (i : Fin 26) : Nat := match i.val with")
