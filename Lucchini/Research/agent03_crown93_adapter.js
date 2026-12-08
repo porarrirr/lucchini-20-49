@@ -31,13 +31,14 @@ const A = (function adapterModule(api){
     }
     const piv=Array(G.n).fill(0n);
     for(const line of frameText.trim().split(/\r?\n/)){
-      const [start,w]=JSON.parse(line);
+      const w=JSON.parse(line),start=0;
       ok(Number.isInteger(start)&&start>=0&&start<G.N,"invalid start");
       ok(G.bad(G.trace(w).q),"not a genuine forbidden power");
       const t=G.trace(pow4(w),start);ok(t.q===start&&zero(K.evaluate(t.out)),`frame fails ${frame}`);
       if(rankCheck){let p=0n;for(const a of t.out)p^=1n<<BigInt(Math.abs(a)-1);while(p){const i=bitlen(p)-1;if(piv[i])p^=piv[i];else{piv[i]=p;rank++;break}}}
       frame++;
     }
+    if(rankCheck)ok(frame===rank&&rank===G.n-K.d,"frame does not independently span the discarded parity space");
     return {target:"(0,1)",constants,frame,rank:rankCheck?rank:null};
   }
   function order(G,q){let v=q,k=1;while(v){v=G.mul(v,q);k++;ok(k<=4)}return k}
