@@ -227,31 +227,36 @@ theorem invSpec := signed_lift_spec CrownF4.marks table
         wa,wb = subset_choices(q,marks)
         print("def wa : Fin 8 → List (Fin 8) := ![" + ",".join(str(w) for w in wa) + "]")
         print("def wb : Fin 8 → List (Fin 8) := ![" + ",".join(str(w) for w in wb) + "]")
-        print("""theorem checked : CheckedWords (embedBase F).range (L table) wa wb where
-  triA := markedRelation0
-  triB := markedRelation1
-  triAB := markedRelation2
-  square := markedRelation3
-  commuting := by
-    intro a b h
-    fin_cases a <;> fin_cases b <;> try omega""")
+        print("theorem wordShapes (P : List G0ShortWordBridge.L → Prop)")
+        for i in range(4,48):
+            print(f"    (h{i} : P w{i})")
+        print("""    : (∀ i j : Fin 8, i < j → P (commWord i j)) ∧
+      (∀ i : Fin 8, P (conjWord Lucchini.G0ShortWordBridge.a i (wa i))) ∧
+      (∀ i : Fin 8, P (conjWord Lucchini.G0ShortWordBridge.b i (wb i))) := by
+  refine ⟨?_,?_,?_⟩
+  · intro a b h
+    fin_cases a <;> fin_cases b <;> try exact (not_lt_of_ge (by decide) h).elim""")
         for k,(i,j) in enumerate(((i,j) for i in range(8) for j in range(i+1,8)),4):
-            print(f"    · change evaluate (L table) (commWord {i} {j}) ∈ (embedBase F).range")
+            print(f"    · change P (commWord {i} {j})")
             print(f"      rw [← show w{k} = commWord {i} {j} from rfl]")
-            print(f"      exact markedRelation{k}")
-        for name, letter, start in (("conjA","Lucchini.G0ShortWordBridge.a",32),
-                                    ("conjB","Lucchini.G0ShortWordBridge.b",40)):
+            print(f"      exact h{k}")
+        for letter, start in (("Lucchini.G0ShortWordBridge.a",32),
+                              ("Lucchini.G0ShortWordBridge.b",40)):
             selector = "wa" if start == 32 else "wb"
-            print(f"  {name} := by")
-            print("    intro i; fin_cases i")
+            print("  · intro i; fin_cases i")
             for i in range(8):
                 k=start+i
-                print(f"    · change evaluate (L table) (conjWord {letter} {i} ({selector} {i})) ∈ (embedBase F).range")
+                print(f"    · change P (conjWord {letter} {i} ({selector} {i}))")
                 print(f"      rw [← show w{k} = conjWord {letter} {i} ({selector} {i}) from rfl]")
-                print(f"      exact markedRelation{k}")
+                print(f"      exact h{k}")
+        print("theorem checked : CheckedWords (embedBase F).range (G0SharedEndpoint.L table) wa wb := by")
+        print("  have h := wordShapes (fun w => evaluate (G0SharedEndpoint.L table) w ∈ (embedBase F).range)")
+        for start in range(4,48,6):
+            print("    " + " ".join(f"markedRelation{i}" for i in range(start,min(start+6,48))))
+        print("  exact ⟨markedRelation0,markedRelation1,markedRelation2,markedRelation3,h.1,h.2.1,h.2.2⟩")
         print("""theorem markRoot : labels table (0,false) (0,65) = (0,0) := by decide +kernel
 theorem markOther : (labels table (0,false) (65,65)).1 = 2 := by decide +kernel
-theorem orderWitness : orderOf (L table 0) = 8 := marked_order_eight table markRoot markOther""")
+theorem orderWitness : orderOf (G0SharedEndpoint.L table 0) = 8 := marked_order_eight table markRoot markOther""")
     print("end G0Checked")
 
 

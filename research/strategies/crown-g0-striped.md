@@ -57,6 +57,9 @@ The early, independently packed arithmetic replay (before linking the
 inputs) checked all 60 blocks and 48 words, or 737,280 vertex equalities,
 in 439.37 seconds using two workers. The representative shared-table
 relation shard (block 12) took 17.52 seconds on this runner; its
-normalization shard took 9.46 seconds. Generated sources and build
+normalization shard took 9.46 seconds. A full shared-data
+normalizer replay independently passed all 60 blocks (114 equations
+per block, 1,751,040 vertex equations) against that same table and
+basis. Generated sources and build
 objects are reproducible from the immutable input and are not
 committed on this branch.
