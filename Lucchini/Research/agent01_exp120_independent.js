@@ -23,6 +23,7 @@ function gunzip64(s) {
  let parts=[];for(let i=0;i<out.length;i+=8192)parts.push(String.fromCharCode(...out.subarray(i,i+8192)));return parts.join("");
 }
 function audit(dualText,frameText,mode="full",providedOrbit=null) {
+ const chunk=/^chunk:(\d+):(\d+)$/.exec(mode);
  const startTime=Date.now(),check=(x,msg)=>{if(!x)throw Error(msg);};
  const parity=x=>{x^=x>>>16;x^=x>>>8;x^=x>>>4;return (0x6996>>>(x&15))&1;};
  const dot=(a,b)=>parity((a[0]&b[0])^(a[1]&b[1])^(a[2]&b[2])^(a[3]&b[3])^(a[4]&b[4])^(a[5]&b[5]));
@@ -79,15 +80,15 @@ function audit(dualText,frameText,mode="full",providedOrbit=null) {
  if(mode==="orbit")return stats;
  // Exact rank of the original parity frame, using a word-oriented uint32 echelon basis.
  const fw=frameText.trim().split(/\n/).map(JSON.parse),piv=Array(n).fill(null);let rank=0;
- for(let w of fw){check(Array.isArray(w)&&w.every(a=>Number.isInteger(a)&&a!==0&&Math.abs(a)<=3)&&bad(qs[end(w)]),"frame provenance");
+ if(!chunk)for(let w of fw){check(Array.isArray(w)&&w.every(a=>Number.isInteger(a)&&a!==0&&Math.abs(a)<=3)&&bad(qs[end(w)]),"frame provenance");
  let row=new Uint32Array(nw),s=0;for(let k=0;k<4;k++)for(let a of w){let j=Math.abs(a)-1,u;if(a>0){u=3*s+j;s=right[u];}else{s=left[3*s+j];u=3*s+j;}let i=chord[u];if(i>=0)row[i>>>5]^=1<<(i&31);}check(s===0,"frame cycle");let inserted=false;for(let k=nw-1;k>=0&&!inserted;k--)while(row[k]){let i=32*k+31-Math.clz32(row[k]);if(!piv[i]){piv[i]=row.slice(0,k+1);rank++;inserted=true;break;}let p=piv[i];for(let j=0;j<=k;j++)row[j]^=p[j];}check(inserted,"dependent frame");}
- check(rank===n-d&&fw.length===rank,"frame rank");stats.frameRank=rank;
+ if(!chunk){check(rank===n-d&&fw.length===rank,"frame rank");stats.frameRank=rank;}else check(fw.length===n-d,"frame count");
  if(mode==="rank")return stats;
  let frameChecks=0,constants=0,norms=0,pairs=0;
- for(let h of orbit){let s=index[h];for(let w of fw){let [v,z]=ev(s,w,4);check(zero(v)&&!z,"frame value");frameChecks++;}
+ for(let h of (chunk?orbit.slice(+chunk[1],+chunk[2]):orbit)){let s=index[h];for(let w of fw){let [v,z]=ev(s,w,4);check(zero(v)&&!z,"frame value");frameChecks++;}
  for(let q of reps){let t=words[index[q]],[v,z]=ev(s,t,4);check(zero(v)&&!z,"constant");constants++;
  let vals=[],masks=[];for(let i=0;i<d;i++){let r=genWords[chosen[i]],u=[],a=Array(6).fill(0),b=0;for(let k=0;k<4;k++){let p=Array(k).fill(t).flat(),[v,z]=ev(s,[...p,...r,...invWord(p)]);b^=z^dot(a,mask(v));a=xors(a,v);u.push(v);}check(zero(a)&&!b,"single");norms++;vals.push([xors(xors(u[1],u[2]),u[3]),xors(u[2],u[3]),u[3]]);masks.push([pmask(u[0]),pmask(u[1]),pmask(u[2])]);}
  for(let u of vals)for(let m of masks){check(!(dot(u[0],m[0])^dot(u[1],m[1])^dot(u[2],m[2])),"mixed");pairs++;}}}
  Object.assign(stats,{frameChecks,constants,norms,pairs,elapsedMs:Date.now()-startTime});return stats;
 }
-if(typeof require==='function'&&require.main===module){const fs=require('fs');console.log(JSON.stringify(audit(gunzip64(fs.readFileSync(process.argv[2]).toString('base64')),gunzip64(fs.readFileSync(process.argv[3]).toString('base64')),process.argv[4]||'full')));}
+if(typeof require==='function'&&require.main===module){const fs=require('fs');console.log(JSON.stringify(audit(gunzip64(fs.readFileSync(process.argv[2]).toString('base64')),gunzip64(fs.readFileSync(process.argv[3]).toString('base64')),process.argv[4]||'full',process.argv[5]?JSON.parse(fs.readFileSync(process.argv[5],'utf8')):null)));}
