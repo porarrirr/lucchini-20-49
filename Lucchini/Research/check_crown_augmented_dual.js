@@ -107,11 +107,12 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
       product(out,i*S,tmp,0,pot,u*S,true)}
     return out;
   }
-  function evFree(h,w,reps=1){let v=idx[h],ans=new Uint32Array(S);
+  function evPath(h,w,reps=1,closed=false){let v=idx[h],ans=new Uint32Array(S);
     for(let k=0;k<reps;k++)for(const a of w){let j=Math.abs(a)-1,ed;
       if(a>0){ed=v*3+j;v=right[ed]}else{v=left[v*3+j];ed=v*3+j}
       product(ans,0,ans,0,edge,ed*S,a<0);
-    }check(v===idx[h],"free word not closed");return ans}
+    }if(closed)check(v===idx[h],"free word not closed");return ans}
+  const evFree=(h,w,reps=1)=>evPath(h,w,reps,true);
   const target=evFree(e,[1],4);check(zero(target,0,false)&&target[Z]===1,"target not separated");
   // Cross-check the potential-based raw images against literal signed words.
   for(const h of [e,...gens]){const raw=rawImages(h);
@@ -252,8 +253,16 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
       for(const h of orbit){
         const constval=evFree(h,t,4);check(zero(constval,0),"forbidden constant");constants++;
         const suff=new Uint32Array(d*3*W),masks=new Uint32Array(d*3*W);
+        // Translate the inner loop, but keep the conjugation by the prefix.
+        // At a nonroot start the prefix need not have trivial scalar image.
+        const prefixes=powers.map((p,k)=>evPath(h,t,k));
         for(let i=0;i<d;i++){const seq=powers.map(p=>evFree(mul(h,p),basis[i])),norm=new Uint32Array(S);
-          for(const v of seq)product(norm,0,norm,0,v,0);
+          for(let k=0;k<4;k++){const v=seq[k],p=prefixes[k];
+            v[Z]^=dot(p,0,v,W)^dot(v,0,p,W);
+            if(i===0){const pre=Array.from({length:k},()=>t).flat(),direct=evFree(h,[...pre,...basis[i],...inverse(pre)]);
+              for(let j=0;j<S;j++)check(direct[j]===v[j],"conjugation prefix disagreement");}
+            product(norm,0,norm,0,v,0);
+          }
           check(zero(norm,0),"forbidden single "+a+" "+h+" "+i);norms++;
           for(let k=0;k<3;k++){
             const pos=(i*3+k)*W;polarMask(seq[k],masks,pos);
