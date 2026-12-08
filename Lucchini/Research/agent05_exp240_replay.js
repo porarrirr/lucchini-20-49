@@ -48,17 +48,22 @@ function replay240(dual, frame, mode="full") {
   const t8=liftWord(chordWord(Array(8).fill(1)));assert(zero(t8[0])&&t8[1]===2,"literal mod4 witness");
   const fs=frame.trimEnd().split("\n").map(JSON.parse);assert(fs.length===n-d,"frame count");
   const frameChords=[],piv=Array(n);let rank=0;
+  const doRank=mode==="full"||mode==="partial"||mode==="rank";
+  function top(x,upper){let shift=Math.max(0,upper-31);let z=Number(x>>BigInt(shift));if(z)return shift+31-Math.clz32(z);
+    const h=x.toString(16);return (h.length-1)*4+31-Math.clz32(parseInt(h[0],16))}
+
   const result0={crown:Q.length,rank:n,forbidden:badCount,good:goodCount,classes:reps.length+1,parity:d,targetFourth:t4[1],targetEighth:t8[1]};
   if(mode==="witness")return result0;
   for(let i=0;i<fs.length;i++){let w=fs[i];assert(Array.isArray(w)&&bad(Q[endpoint(0,w)]),"not forbidden frame "+i);let r=chordWord(repeat(w,4));frameChords.push(r);let [p,z]=evalRaw(r,orig);assert(zero(p)&&z===0,"root frame "+i);
-    if(mode==="root")continue;
-    let row=new Uint32Array(N);for(let a of r){let k=Math.abs(a)-1;row[k>>>5]^=1<<(k&31)}
-    let j=N-1;for(;;){while(j>=0&&row[j]===0)j--;assert(j>=0,"dependent frame "+i);let k=32*j+31-Math.clz32(row[j]);if(!piv[k]){piv[k]=row.slice(0,j+1);rank++;break}const b=piv[k];for(let l=0;l<=j;l++)row[l]^=b[l]}
+    if(!doRank)continue;
+    let row=0n;for(let a of r)row^=1n<<BigInt(Math.abs(a)-1);
+    let k=n-1;for(;;){assert(row!==0n,"dependent frame "+i);k=top(row,k);if(!piv[k]){piv[k]=row;rank++;break}row^=piv[k]}
   }
   if(mode==="root")return {...result0,rootFrameChecks:frameChords.length};
-  assert(rank===n-d,"frame rank");
+  if(doRank)assert(rank===n-d,"frame rank");
+  if(mode==="rank")return {...result0,frameRank:rank,rootFrameChecks:frameChords.length};
   const directSamples=32;for(let i=0;i<directSamples;i++){let r=frameChords[Math.floor(i*frameChords.length/directSamples)],a=liftWord([...r,...r]);assert(zero(a[0])&&a[1]===0,"literal mod4 forbidden sample")}
-  const result={crown:Q.length,rank:n,forbidden:badCount,good:goodCount,classes:reps.length+1,frameRank:rank,parity:d,rootFrameChecks:frameChords.length,targetFourth:t4[1],targetEighth:t8[1],literalForbiddenEighthChecks:directSamples};
+  const result={crown:Q.length,rank:n,forbidden:badCount,good:goodCount,classes:reps.length+1,frameRank:doRank?rank:null,parity:d,rootFrameChecks:frameChords.length,targetFourth:t4[1],targetEighth:t8[1],literalForbiddenEighthChecks:directSamples};
   if(mode==="partial")return result;
   const EV=new Uint32Array(46080*K),EM=new Uint32Array(46080*K),EZ=new Uint8Array(46080),EF=new Uint8Array(46080);
   for(let i=0;i<n;i++){let k=edges[i];EV.set(V.subarray(i*K,(i+1)*K),k*K);EM.set(M.subarray(i*K,(i+1)*K),k*K);EZ[k]=Z[i];EF[k]=Flip[i]}
@@ -84,7 +89,8 @@ function replay240(dual, frame, mode="full") {
     }
   }
   const sigPiv=new Map(),queue=[],tested=new Set();
-  function add(h){if(tested.has(h))return;tested.add(h);let A=makeMap(h),s=signature(A);while(s){let hex=s.toString(16),k=(hex.length-1)*4+31-Math.clz32(parseInt(hex[0],16));if(sigPiv.has(k))s^=sigPiv.get(k);else{sigPiv.set(k,s);queue.push(h);verifyMap(h,A);return}}}
+  function add(h){if(tested.has(h))return;tested.add(h);let A=makeMap(h),s=signature(A);while(s){let hex=s.toString(16),k=(hex.length-1)*4+31-Math.clz32(parseInt(hex[0],16));if(sigPiv.has(k))s^=sigPiv.get(k);else{sigPiv.set(k,s);queue.push(h);if(mode!=="orbit")verifyMap(h,A);return}}}
+  if(mode.startsWith("maps:")){const hs=mode.slice(5).split(",").map(Number);for(const h of hs){assert(Number.isInteger(h)&&h>=0&&h<15360,"map h");verifyMap(h,makeMap(h))}return {...result,checkedMaps:hs,frameOrbitChecks:frameCount,constants,norms:normCount,mixed:mixCount}}
   add(e);for(let i=0;i<queue.length;i++)for(let g of gens)add(mul(queue[i],g));
   result.orbitRank=queue.length;result.conjugations=tested.size;result.frameOrbitChecks=frameCount;result.constants=constants;result.norms=normCount;result.mixed=mixCount;result.orbit=queue;
   return result;
