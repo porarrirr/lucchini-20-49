@@ -72,6 +72,7 @@
 | 共役と48関係の証明書を構成群の核の定理に接続する (`g0-extension-kernel-from-word-checks`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0CandidateKernel.kernel_eq_range` | `g0-short-word-format` (参照確認済み), `g0-presentation-relations-kernel` (参照確認済み) |
 | 同じラベル表の2座標から位数8の証人を得る (`g0-shared-order-witness`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedEndpoint.marked_order_eight` | `g0-two-left-label-witness` (参照確認済み), `g0-table-binary-cocycle` (参照確認済み) |
 | 具体的クラウン上で反証に十分な条件を形式化する (`g0-shared-conditional-refutation`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedEndpoint.notKourovka_of_shared_candidate` | `g0-shared-order-witness` (参照確認済み), `selective-crown-refutation-interface` (参照確認済み), `g0-table-binary-cocycle` (参照確認済み) |
+| 禁止された非単位商元を21個の具体的な共役類代表で覆う (`g0-bad-orbit-coverage`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0BadOrbitCover.closedCover` | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
