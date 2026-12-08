@@ -16,6 +16,31 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "asl2-relative-mod4": {
+      "title": "ASL₂(4) 型冠商のアーベル2群核を単一の mod 4 判定に帰着",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "research/strategies/relative-crown-mod4.md",
+      "depends_on": [],
+      "linked": []
+    },
+    "asl2-sylow-abelian-kernel-exclusion": {
+      "title": "Sylow 2 部分群の禁止冪条件だけによるアーベル核の排除",
+      "issue": 3,
+      "state": "refuted",
+      "evidence": "research/failures/relative-crown-local-obstruction.md",
+      "depends_on": [],
+      "linked": []
+    },
+    "asl2-relative-global-membership": {
+      "title": "ASL₂(4) 型全冠商の good 第4冪の関係加群所属判定",
+      "issue": 3,
+      "state": "open",
+      "depends_on": [
+        "asl2-relative-mod4"
+      ],
+      "linked": []
     }
   }
 }
