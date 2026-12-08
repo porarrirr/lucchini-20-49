@@ -10,5 +10,6 @@ Refs #
 
 ## Verification
 
-- Check result:
+- Check result (passed, failed, or not run):
+- For unverified work, first unresolved goal or error and next command:
 - Compile time and peak memory for substantial new modules or certificates:
