@@ -67,3 +67,19 @@ in 25.441 seconds and Lean printed:
 The theorem has no hypotheses and states the negation of the exact
 fixed `Lucchini/Target.lean` conjecture. A fresh repository replay of
 the materialized sources is a separate audit.
+
+### Pre-generated proof sources
+
+The bundled [source archive](../certificates/g0-independent-proof-source.tar.xz)
+includes the complete generated Lean source, the fixed target, and the
+conventional `Lucchini.Result.refutation` endpoint. It contains no
+compiled artifacts. SHA256:
+`d045426581c9ab05f3b2d6930c679f65ed8d3e9cc81c4c965161e17164687775`.
+
+    tar -xJf research/certificates/g0-independent-proof-source.tar.xz
+    cd G0-proof-source
+    lake exe cache get
+    python3 scripts/verify.py --require-result
+
+Use the generator instructions instead if you want to rebuild the exact
+source tables from the original portable export before checking Lean.

@@ -67,7 +67,11 @@ theorem refutation : ¬ Kourovka.«20.49».kourovka_20_49 :=
 end Lucchini.Result
 """,encoding="utf-8")
     graph.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    subprocess.run([sys.executable,"scripts/generate_status.py"],cwd=root,check=True)
+    # Render deterministic metadata only. The stock CLI would trigger an
+    # expensive audit here; the caller runs verify.py --require-result below.
+    render = ("import runpy; m = runpy.run_path('scripts/generate_status.py'); "
+              "m['STATUS'].write_text(m['render'](*m['load_graph']()), encoding='utf-8')")
+    subprocess.run([sys.executable,"-c",render],cwd=root,check=True)
     print(f"Materialized {len(sources)} proof modules and the endpoint in {root}.")
     print("Now run: python3 scripts/verify.py --require-result")
 
