@@ -50,6 +50,15 @@
 | 共通の中心方向を固定すれば余サイクル全体を固定する (`g0-direction-fixing-coordinate`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0FixedDirection.fixes_table_of_direction` | — |
 | 4列のXOR証明から全座標の固定方向を得る (`g0-direction-packed-coverage`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0FixedDirection.exported_block_fixed` | — |
 | 根で恒等な座標準同型を基底群への単射にする (`g0-coordinate-base-embedding`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0FixedDirection.embedBase_injective` | — |
+| 38個の座標生成元が具体的な小さい核を生成する (`g0-kernel-basis-gen`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0Normalizer.kernel_basis_generates` | — |
+| 座標での生成元の共役条件から核の正規化を導く (`g0-normalizer-basis-test`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0Normalizer.mem_normalizer_of_basis` | — |
+| ビット列の共役等式が群の共役等式を与える (`g0-packed-normalizer-bit`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0PackedNormalizer.fixed_hom_normalizer_point` | — |
+| 左wreathの実装と符号化した語の値を接続する (`g0-left-packed-word-eval`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0PackedLeftWord.crown_walk_spec` | — |
+| 商群のすべての座標を256×60の符号空間で被覆する (`g0-crown-key-coverage`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0PackedLeftWord.crownKey_coverage` | — |
+| 8列を束ねた順列処理がCayley頂点の移動と一致する (`g0-packed-wide-shifts`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0PackedLeftWord.warp280_spec` | — |
+| 48本の関係式から商の位数上界を得る (`g0-quotient-bound-from-relators`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0ExtensionPresentation.card_quotient_le_of_short_relations` | `g0-crown-finite-translation-bound` (参照確認済み) |
+| 48関係と商への全射を使って提案した核と真の核を同定する (`g0-presentation-relations-kernel`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0ExtensionPresentation.kernel_of_short_relations` | `g0-quotient-bound-from-relators` (参照確認済み), `g0-relative-kernel-bound` (参照確認済み) |
+| 同じ多列データを使うブロック等式を座標等式に戻す (`g0-packed-shared-lane-identity`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0WideLane.packed_normalizer_lane` | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
