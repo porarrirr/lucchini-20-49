@@ -1,0 +1,21 @@
+{
+  "phase": "exploration",
+  "active_route": null,
+  "nodes": {
+    "target": {
+      "title": "任意の有限群に同じ指数を持つ2生成部分群が存在するか",
+      "issue": 1,
+      "state": "open",
+      "depends_on": [],
+      "linked": []
+    },
+    "subgroup-exponent-divides": {
+      "title": "部分群の指数は全体の指数を割り切る",
+      "state": "formal",
+      "declaration": "Lucchini.exponent_subgroup_dvd",
+      "module": "Lucchini.Research.Exponent",
+      "depends_on": [],
+      "linked": []
+    }
+  }
+}

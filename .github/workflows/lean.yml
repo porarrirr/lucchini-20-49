@@ -1,0 +1,50 @@
+name: Lean verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "37 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and kernel audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Preserve the formal statement
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git diff --exit-code "$BASE" HEAD -- Lucchini/Target.lean
+      - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - run: python3 scripts/verify.py --report .lake/imports.json
+      - name: Benchmark clean module compilation
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          python3 scripts/benchmark.py
+          {
+            echo '### Lean module compilation'
+            echo
+            echo '| Module | Seconds | Peak RSS (KiB) | Direct imports | Transitive imports |'
+            echo '| --- | ---: | ---: | ---: | ---: |'
+            jq -r '.modules | to_entries[] | "| \(.key) | \(.value.compile_seconds) | \(.value.peak_rss_kib) | \(.value.direct_imports) | \(.value.transitive_imports) |"' .lake/benchmark.json
+          } >> "$GITHUB_STEP_SUMMARY"
