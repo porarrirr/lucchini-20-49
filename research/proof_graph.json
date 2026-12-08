@@ -16,6 +16,34 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "joint-quotient-exponent": {
+      "title": "2つの商への単射で指数を最小公倍数として計算",
+      "issue": 3,
+      "state": "formal",
+      "declaration": "Lucchini.exponent_eq_lcm_of_joint_quotients",
+      "module": "Lucchini.Research.JointQuotientExponent",
+      "depends_on": [],
+      "linked": []
+    },
+    "joint-quotient-exponent-preservation": {
+      "title": "2つの商への単射を使う部分群の指数保持",
+      "issue": 3,
+      "state": "formal",
+      "declaration": "Lucchini.exponent_subgroup_eq_of_joint_quotients",
+      "module": "Lucchini.Research.JointQuotientExponent",
+      "depends_on": [],
+      "linked": []
+    },
+    "critical-crown-outer-action": {
+      "title": "臨界クラウン商の基底は核に非自明に外部作用する",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "research/strategies/crown-outer-action.md",
+      "depends_on": [
+        "joint-quotient-exponent-preservation"
+      ],
+      "linked": []
     }
   }
 }
