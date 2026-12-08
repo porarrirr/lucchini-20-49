@@ -25,7 +25,7 @@ run_cmd do
       | throwError "Missing source module for {name}"
     unless env.header.moduleNames[index]! == `Lucchini.Result do
       throwError "{name} must be declared in Lucchini/Result.lean"
-    unless theoremInfo.type == expectedType do
+    unless theoremInfo.levelParams.isEmpty && theoremInfo.type == expectedType do
       throwError "{name} has the wrong type. Expected {expectedType}"
     if result.isSome then
       throwError "Submit exactly one of proof and refutation"
@@ -38,21 +38,6 @@ run_cmd do
       throwError "Lucchini/Result.lean must declare Lucchini.Result.proof or Lucchini.Result.refutation"
     logInfo "Kourovka 20.49: open"
 
-private def importsOf (env : Environment) (name : Name) : Array Name :=
-  match env.getModuleIdx? name with
-  | some index => env.header.moduleData[index]!.imports.map (·.module)
-  | none => #[]
-
-private def transitiveImports (env : Environment) (name : Name) : NameSet := Id.run do
-  let mut pending := importsOf env name
-  let mut seen : NameSet := {}
-  while let some next := pending.back? do
-    pending := pending.pop
-    unless seen.contains next do
-      seen := seen.insert next
-      pending := pending ++ importsOf env next
-  return seen
-
 private def usesTheorem (env : Environment) (consumer dependency : Name) : Bool := Id.run do
   let mut pending := #[consumer]
   let mut seen : NameSet := {}
@@ -64,11 +49,12 @@ private def usesTheorem (env : Environment) (consumer dependency : Name) : Bool 
     let some index := env.getModuleIdxFor? name | continue
     unless (`Lucchini).isPrefixOf env.header.moduleNames[index]! do continue
     let some info := env.find? name | continue
-    pending := pending ++ info.getUsedConstantsAsSet.toArray
+    if let some value := info.value? (allowOpaque := true) then
+      pending := pending ++ value.getUsedConstants
   return false
 
-private def auditGraph (theorems : List (Name × Name)) (links : List (Name × Name))
-    (modules : List Name) : CommandElabM Unit := do
+private def auditGraph (theorems : List (Name × Name)) (links : List (Name × Name)) :
+    CommandElabM Unit := do
   let env ← getEnv
   for (name, expectedModule) in theorems do
     let some (.thmInfo _) := env.find? name
@@ -80,5 +66,3 @@ private def auditGraph (theorems : List (Name × Name)) (links : List (Name × N
   for (consumer, dependency) in links do
     unless usesTheorem env consumer dependency do
       throwError "Proof graph connection is absent: {consumer} does not use {dependency}"
-  for name in modules do
-    logInfo m!"RESEARCH_IMPORTS {name} {(importsOf env name).size} {(transitiveImports env name).size}"
