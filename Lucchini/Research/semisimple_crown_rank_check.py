@@ -21,6 +21,10 @@ def mul(a, b):
     return c
 
 
+def bit_count(value):
+    return bin(value).count("1")
+
+
 def main():
     # Four two-bit entries in row-major order.
     singular = [
@@ -45,9 +49,9 @@ def main():
             seen = 0
             for n in singular:
                 o = (
-                    ((a & n).bit_count() & 1)
-                    | (((b & n).bit_count() & 1) << 1)
-                    | (((c & n).bit_count() & 1) << 2)
+                    (bit_count(a & n) & 1)
+                    | ((bit_count(b & n) & 1) << 1)
+                    | ((bit_count(c & n) & 1) << 2)
                 )
                 seen |= 1 << o
                 if seen == 255:
