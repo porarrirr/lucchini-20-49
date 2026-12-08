@@ -5,6 +5,8 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 GRAPH = ROOT / "research" / "proof_graph.json"
@@ -12,7 +14,7 @@ STATUS = ROOT / "STATUS.md"
 PHASES = {"exploration": "探索", "routing": "経路の確立", "completion": "証明の完成"}
 ROUTES = {None: "未選定", "proof": "証明", "refutation": "反証"}
 STATES = {
-    "open": "未着手",
+    "open": "未解決",
     "hypothesis": "仮説",
     "experiment": "実験済み",
     "candidate": "数学的証明候補",
@@ -63,8 +65,8 @@ def load_graph():
             if key != "target" and (module == "Lucchini.Result" or declaration.startswith("Lucchini.Result.")):
                 raise ValueError(f"{key}: final declarations belong to the target node")
             declarations.add(declaration)
-        elif links:
-            raise ValueError(f"{key}: a checked connection requires a formal consumer")
+        elif "declaration" in node or "module" in node or links:
+            raise ValueError(f"{key}: registered declarations and checked links require formal status")
         for dependency in links:
             if nodes[dependency]["state"] != "formal":
                 raise ValueError(f"{key}: checked dependency {dependency} must be formal")
@@ -86,6 +88,11 @@ def load_graph():
     reachable = visited.copy()
     for key in nodes:
         visit(key)
+    if root["state"] == "formal":
+        for key in reachable:
+            node = nodes[key]
+            if node["state"] != "formal" or set(node["depends_on"]) != set(node["linked"]):
+                raise ValueError(f"{key}: resolve the selected route before marking the target complete")
     return data, reachable
 
 
@@ -105,8 +112,14 @@ def render(data, reachable):
     ]
     if data["active_route"] is None:
         lines += ["経路選定前です。構造的帰着、文献、反例候補の調査を進めます。", ""]
-    else:
-        lines += ["形式検証・接続が未確認の義務とエッジを、選定経路の表で確認できます。", ""]
+    elif headline == "未解決":
+        frontier = [
+            key for key, node in nodes.items()
+            if key in reachable and node["state"] != "formal"
+            and all(nodes[dependency]["state"] == "formal" for dependency in node["depends_on"])
+        ]
+        if frontier:
+            lines += ["**先行する未証明義務がない項目** " + "、".join(nodes[key]["title"] for key in frontier), ""]
     for title, keys in [
         ("選定経路の証明義務", [key for key in nodes if key in reachable]),
         ("経路外の成果・候補", [key for key in nodes if key not in reachable]),
@@ -144,6 +157,9 @@ def main():
     if args.check:
         if not STATUS.exists() or STATUS.read_text(encoding="utf-8") != expected:
             raise SystemExit("STATUS.md is stale. Run python3 scripts/generate_status.py.")
+    elif (ROOT / "Lucchini" / "Result.lean").exists():
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "verify.py"), "--update-status"],
+                       cwd=ROOT, check=True)
     else:
         STATUS.write_text(expected, encoding="utf-8")
 

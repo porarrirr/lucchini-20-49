@@ -12,7 +12,7 @@
 
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
-| 任意の有限群に同じ指数を持つ2生成部分群が存在するか [#1](https://github.com/porarrirr/lucchini-20-49/issues/1) (`target`) | 未着手 | — | — |
+| 任意の有限群に同じ指数を持つ2生成部分群が存在するか [#1](https://github.com/porarrirr/lucchini-20-49/issues/1) (`target`) | 未解決 | — | — |
 
 ## 経路外の成果・候補
 
