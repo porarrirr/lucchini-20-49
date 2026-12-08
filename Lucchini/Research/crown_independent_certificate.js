@@ -5,13 +5,34 @@ const assert=(x,msg="invalid certificate")=>{if(!x)throw Error(msg)};
 const invword=w=>w.slice().reverse().map(x=>-x);
 const power=(w,k)=>Array.from({length:k},()=>w).flat();
 const has=(v,i)=>((v>>BigInt(i))&1n)!==0n;
-const top=v=>v.toString(2).length-1;
-const parity=v=>{let p=0;while(v){v&=v-1n;p^=1}return p};
+const top=v=>{if(!v)return -1;const h=v.toString(16);return 4*(h.length-1)+Math.floor(Math.log2(parseInt(h[0],16)))};
+const parity=v=>{const n=top(v);for(let k=1;k<=n;k*=2)v^=v>>BigInt(k);return Number(v&1n)};
 const hex=(s,b)=>{assert(typeof s==="string"&&/^[0-9a-f]+$/i.test(s),"hex vector");const v=BigInt("0x"+s);assert(v>>BigInt(b)===0n,"vector width");return v};
 class Span {
- constructor(){this.p=new Map()}
+ constructor(){this.p=new Map();this.origins=new Map()}
  reduce(v){while(v){const p=top(v);if(!this.p.has(p))return v;v^=this.p.get(p)}return 0n}
- add(v){v=this.reduce(v);if(!v)return false;this.p.set(top(v),v);return true}
+ add(v,origin){v=this.reduce(v);if(!v)return false;const p=top(v);this.p.set(p,v);if(origin!==undefined)this.origins.set(p,origin);return true}
+ fullReduce(v){let r=0n;while(v){const p=top(v),row=this.p.get(p);if(row)v^=row;else{const b=1n<<BigInt(p);v^=b;r|=b}}return r}
+ certificate(v,rows){
+   const r=this.fullReduce(v);
+   if(r){
+     const j=top(r);let f=1n<<BigInt(j);
+     for(const p of [...this.p.keys()].sort((a,b)=>a-b))if(parity(f&this.p.get(p)))f|=1n<<BigInt(p);
+     assert(parity(f&v)===1&&rows.every(x=>parity(f&x)===0),"dual reconstruction");
+     return {claim:"nonmember",functional:f.toString(16)};
+   }
+   const pending=new Set(),toggle=p=>{if(pending.has(p))pending.delete(p);else pending.add(p)};
+   while(v){const p=top(v);assert(this.p.has(p),"missing target pivot");toggle(p);v^=this.p.get(p)}
+   const use=[];
+   // Reverse chronological order, not reverse pivot order: earlier pivots
+   // are exactly the dependencies in the original insertion trace.
+   for(const [p,i] of [...this.origins.entries()].reverse())if(pending.has(p)){
+     pending.delete(p);use.push(i);let x=rows[i],z=this.p.get(p);
+     while(x!==z){const q=top(x);assert(q>p&&this.origins.get(q)<i,"bad provenance");toggle(q);x^=this.p.get(q)}
+   }
+   assert(pending.size===0,"unexpanded provenance");
+   return {claim:"member",use};
+ }
  get rank(){return this.p.size}
 }
 function crown(){
@@ -77,10 +98,56 @@ function binaryContext(C,cert){
  const evaluate=w=>{let a=0n,v=0n,z=0n;assert(C.scan(w,(i,s)=>{a^=1n<<BigInt(i);if(s<0)z^=squares[i];z^=qcollect(d,v,labels[i]);v^=labels[i]})===0,"word not in kernel");return {a,v,row:a|(z<<BigInt(n))}};
  const rel=w=>{C.forbidden(w);const r=evaluate(power(w,4));assert(r.v===0n,"forbidden row not in compression kernel");return r.row};
  assert(Array.isArray(cert.words),"words");const H=new Span(), D=new Span(), rows=[];
- for(const w of cert.words){const row=rel(w);rows.push(row);H.add(row);D.add(row&mask)}
+ for(const w of cert.words){const row=rel(w);H.add(row,rows.length);rows.push(row);D.add(row&mask)}
  assert(D.rank===n-d,"compression kernel lacks original relation provenance");
  const target=evaluate([3,3,3,3]);assert(target.a===0n&&target.v===0n,"target not central");
  return {d,n,qdim,labels,H,rows,rel,target:target.row};
+}
+// Reconstruct a proof word from an oriented closed Cayley path. A translated
+// path is based at q, so conjugate its periodic blocks by an actual tree lift.
+function decodePath(C,edges){
+ assert(Array.isArray(edges)&&edges.length>0&&edges.length%4===0,"path length");
+ const {Q}=C, {mul,gen}=Q;const letters=[];
+ let q,start;
+ for(const f of edges){
+   assert(Number.isInteger(f)&&f!==0&&Math.abs(f)<=3*Q.N,"edge index");
+   const e=Math.abs(f)-1,k=e%3,a=Math.floor(e/3),b=mul(a,gen[k]);
+   const u=f>0?a:b,v=f>0?b:a;if(q===undefined)q=start=u;
+   assert(q===u,"path discontinuity");q=v;letters.push(f>0?k+1:-k-1);
+ }
+ assert(q===start,"path not closed");
+ const block=(a,b)=>{
+   const len=(b-a)/4;if(!Number.isInteger(len)||len<1)return null;
+   for(let i=a+len;i<b;i++)if(letters[i]!==letters[a+(i-a)%len])return null;
+   const w=letters.slice(a,a+len),x=C.scan(w),y=mul(x,x);
+   if(Q.good(x)||mul(y,y)!==0)return null;
+   return w;
+ };
+ let blocks;const one=block(0,letters.length);
+ if(one)blocks=[one];else for(let i=4;i<letters.length;i+=4){
+   const a=block(0,i),b=block(i,letters.length);if(a&&b){blocks=[a,b];break}
+ }
+ assert(blocks,"path is not one or two forbidden fourth powers");
+ const prefix=C.path(start);return blocks.map(w=>[...prefix,...w,...invword(prefix)]);
+}
+function read96Log(C,log){
+ const lines=log.trim().split(/\r?\n/),header=lines.shift().trim().split(/\s+/);
+ assert(header.length===3&&header[0]==="CROWN96"&&Number(header[1])===C.n,"log header");
+ const dimension=Number(header[2]),labels=[],words=[];
+ assert(lines.length>=C.n,"missing labels");
+ for(let i=0;i<C.n;i++){const a=lines[i].trim().split(/\s+/);assert(a.length===2&&a[0]==="L","label record");labels.push(a[1])}
+ for(let i=C.n;i<lines.length;i++){
+   const a=lines[i].trim().split(/\s+/);assert(a.shift()==="R"&&a.length>0,"row record");words.push(...decodePath(C,a.map(Number)));
+ }
+ return {dimension,labels,words};
+}
+function assemble96(C,raw){
+ const B=binaryContext(C,raw);
+ const cert={...raw,...B.H.certificate(B.target,B.rows)};
+ // A negative result is not emitted if the samples or closure are incomplete.
+ // Independently re-run verification before returning any certificate.
+ verify96(C,cert);
+ return cert;
 }
 function verify96(C,cert){
  const B=binaryContext(C,cert),{d,n,qdim,labels,H,rows,rel,target}=B;
@@ -125,6 +192,17 @@ function verify74(C,cert){
  return {claim:cert.claim,dimension:n};
 }
 function selftest(){
+ let linearCases=0;let state=1;const next=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state};
+ for(let n=1;n<=12;n++)for(let trial=0;trial<100;trial++){
+   const H=new Span(),rows=[];for(let i=0;i<n+3;i++){const x=BigInt(next()&((1<<n)-1));H.add(x,rows.length);rows.push(x)}
+   const t=BigInt(next()&((1<<n)-1)),p=H.certificate(t,rows);
+   if(p.claim==="member"){let z=0n;for(const i of p.use)z^=rows[i];assert(z===t,"provenance replay")}
+   else{const f=BigInt("0x"+p.functional);assert(parity(f&t)===1&&rows.every(x=>parity(f&x)===0),"dual replay")}
+   linearCases++;
+ }
+ // Exhaustive parity tests, independent bit-count oracle.
+ for(let i=0;i<65536;i++){let p=0;for(let x=i;x;x>>=1)p^=x&1;assert(p===parity(BigInt(i)),"parity regression")}
+
  const Q={N:2,gen:[0,0,1],mul:(a,b)=>a^b,inv:a=>a,good:a=>a===1,order:a=>a?2:1};
  const C=cover(Q), n=C.n;assert(n===5);for(let i=0;i<n;i++){const m=[];assert(C.scan(C.basis(i),(j,s)=>m.push([j,s]))===0);assert(m.length===1&&m[0][0]===i&&m[0][1]===1)}
  // With no forbidden nonidentity element, all fourth powers of R vanish in the exponent-four model.
@@ -140,6 +218,13 @@ function selftest(){
  const bad=cover({...Q,good:()=>false});
  assert(verify74(bad,{claim:"member",terms:[{word:[3],coefficient:1}]}).claim==="member");
  assert(verify96(bad,{claim:"member",dimension:n,labels,words:[[3]],use:[0]}).claim==="member");
+ const mkpath=(q,w)=>{const out=[];for(const s of w){const k=Math.abs(s)-1,v=Q.mul(q,Q.gen[k]);out.push(s>0?3*q+k+1:-(3*v+k+1));q=v}return out};
+ const paths=[mkpath(1,power([3],4)),mkpath(0,[...power([3],4),...power([-1],4)])];
+ assert(decodePath(bad,paths[0]).length===1&&decodePath(bad,paths[1]).length===2,"path decoding");
+ const log=["CROWN96 "+n+" "+n,...labels.map(x=>"L "+x),"R "+paths[0].join(" ")].join("\n");
+ assert(assemble96(bad,read96Log(bad,log)).claim==="member","logged proof");
+ assert(assemble96(C,{dimension:n,labels,words:[]}).claim==="nonmember","assembled dual");
+ try{assemble96(bad,{dimension:n,labels,words:[]});throw Error("unexpected acceptance")}catch(e){assert(e.message==="missing forbidden sample","incomplete log regression");rejected++}
  try{verify96(bad,{claim:"nonmember",dimension:n,labels,words:[],functional:(1n<<BigInt(n+C.edges.indexOf(5))).toString(16)});throw Error("unexpected acceptance")}catch(e){assert(e.message==="missing forbidden sample","coverage regression");rejected++}
  try{verify74(bad,{claim:"nonmember",functional:[[ti,1]]});throw Error("unexpected acceptance")}catch(e){assert(e.message==="functional fails on forbidden sample","mod4 coverage regression");rejected++}
 
@@ -152,10 +237,14 @@ function selftest(){
  assert(reps(Qc).length>15);
  for(const k of [1,2])for(const c of [norm]){let letters=0;assert(c.scan(power([k],k===1?3:5),()=>letters++)===0);assert(letters===0,"torsion relation not collapsed")}
  for(const c of [free,norm])for(const i of [0,1,2,c.n-1]){const m=[];assert(c.scan(c.basis(i),(j,s)=>m.push([j,s]))===0);assert(m.length===1&&m[0][0]===i&&m[0][1]===1)}
- return {toyRank:n, rejected, crownMarking:Qc.gen, freeRank:free.n,normalizedRank:norm.n,forbiddenClasses:reps(Qc).length};
+ return {toyRank:n, rejected, linearCases, parityCases:65536, crownMarking:Qc.gen, freeRank:free.n,normalizedRank:norm.n,forbiddenClasses:reps(Qc).length};
 }
-return {crown,cover,verify96,verify74,selftest};
+return {crown,cover,verify96,verify74,assemble96,read96Log,selftest};
 }
 const api=certificateModule();
 if(process.argv[2]==='--self-test') console.log(JSON.stringify(api.selftest()));
-else {const cert=JSON.parse(require('fs').readFileSync(process.argv[3],'utf8')); const mode=process.argv[2]; if(!['74','96'].includes(mode))throw Error('usage: node file.js 74|96 certificate.json'); const C=api.cover(api.crown(),mode==='74'); console.log(JSON.stringify(mode==='74'?api.verify74(C,cert):api.verify96(C,cert)));}
+else {
+ const fs=require('fs'),mode=process.argv[2];
+ if(mode==="assemble96"){const C=api.cover(api.crown()),raw=api.read96Log(C,fs.readFileSync(process.argv[3],"utf8"));const cert=api.assemble96(C,raw);fs.writeFileSync(process.argv[4],JSON.stringify(cert));console.log(JSON.stringify({claim:cert.claim,words:cert.words.length}));}
+ else{if(!['74','96'].includes(mode))throw Error('usage: node file.js 74|96 certificate.json or assemble96 raw.log certificate.json');const cert=JSON.parse(fs.readFileSync(process.argv[3],'utf8')),C=api.cover(api.crown(),mode==='74');console.log(JSON.stringify(mode==='74'?api.verify74(C,cert):api.verify96(C,cert)));}
+}
