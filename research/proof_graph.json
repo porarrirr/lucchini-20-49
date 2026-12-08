@@ -326,6 +326,97 @@
       "module": "Lucchini.Research.G0FixedDirection",
       "depends_on": [],
       "linked": []
+    },
+    "g0-kernel-basis-gen": {
+      "title": "38個の座標生成元が具体的な小さい核を生成する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0Normalizer.kernel_basis_generates",
+      "module": "Lucchini.Research.G0Normalizer",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-normalizer-basis-test": {
+      "title": "座標での生成元の共役条件から核の正規化を導く",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0Normalizer.mem_normalizer_of_basis",
+      "module": "Lucchini.Research.G0Normalizer",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-packed-normalizer-bit": {
+      "title": "ビット列の共役等式が群の共役等式を与える",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0PackedNormalizer.fixed_hom_normalizer_point",
+      "module": "Lucchini.Research.G0PackedNormalizer",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-left-packed-word-eval": {
+      "title": "左wreathの実装と符号化した語の値を接続する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0PackedLeftWord.crown_walk_spec",
+      "module": "Lucchini.Research.G0PackedLeftWord",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-crown-key-coverage": {
+      "title": "商群のすべての座標を256×60の符号空間で被覆する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0PackedLeftWord.crownKey_coverage",
+      "module": "Lucchini.Research.G0PackedLeftWord",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-packed-wide-shifts": {
+      "title": "8列を束ねた順列処理がCayley頂点の移動と一致する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0PackedLeftWord.warp280_spec",
+      "module": "Lucchini.Research.G0PackedLeftWord",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-quotient-bound-from-relators": {
+      "title": "48本の関係式から商の位数上界を得る",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0ExtensionPresentation.card_quotient_le_of_short_relations",
+      "module": "Lucchini.Research.G0ExtensionPresentation",
+      "depends_on": [
+        "g0-crown-finite-translation-bound"
+      ],
+      "linked": [
+        "g0-crown-finite-translation-bound"
+      ]
+    },
+    "g0-presentation-relations-kernel": {
+      "title": "48関係と商への全射を使って提案した核と真の核を同定する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0ExtensionPresentation.kernel_of_short_relations",
+      "module": "Lucchini.Research.G0ExtensionPresentation",
+      "depends_on": [
+        "g0-quotient-bound-from-relators",
+        "g0-relative-kernel-bound"
+      ],
+      "linked": [
+        "g0-quotient-bound-from-relators",
+        "g0-relative-kernel-bound"
+      ]
+    },
+    "g0-packed-shared-lane-identity": {
+      "title": "同じ多列データを使うブロック等式を座標等式に戻す",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0WideLane.packed_normalizer_lane",
+      "module": "Lucchini.Research.G0WideLane",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
