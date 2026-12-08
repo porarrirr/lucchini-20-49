@@ -92,8 +92,8 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
   }
   log("parity equivariance PASS "+(3*n));
   if(phase==="pre")return {checks:3*n, bad:nb, target:1};
-  const frame=phase==="orbit"?[]:frameText.trim().split(/\r?\n/).map(l=>JSON.parse(l));
-  if(phase!=="orbit")need(frame.length===n-d,"frame length");
+  const frame=(phase==="orbit"||phase==="pair-part")?[]:frameText.trim().split(/\r?\n/).map(l=>JSON.parse(l));
+  if(phase!=="orbit"&&phase!=="pair-part")need(frame.length===n-d,"frame length");
   const frame4=frame.map(w=>{need(Array.isArray(w)&&w.every(x=>Number.isInteger(x)&&x!==0&&Math.abs(x)<=3),"word alphabet");need(bad(q[endpoint(0,w)]),"genuine forbidden word");return pow(w,4)});
   // Rank of original parities by an independent packed uint32 Gaussian elimination.
   if(phase==="all"||phase==="rank"){
@@ -108,6 +108,28 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
     }
     need(rank===n-d,"frame rank");log("frame rank PASS "+rank+" elimination steps "+steps);
     if(phase==="rank")return {rank}
+  }
+  // Exact packed arbitrary-precision XOR rank, no machine-word pivot scans inside XOR.
+  if(phase==="rank-bigint"){
+    const piv=new Array(n),sh=Array.from({length:Math.ceil(n/32)},(_,i)=>BigInt(32*i));
+    let rank=0,steps=0;
+    for(let w of frame4){
+      let row=0n,pos=0;
+      for(let a of w){let j=Math.abs(a)-1,k;if(a>0){k=3*pos+j;pos=right[k]}else{pos=left[3*pos+j];k=3*pos+j}let i=chord[k];if(i>=0)row^=1n<<BigInt(i)}
+      need(pos===0&&row!==0n,"frame closed/nonempty");
+      let added=false;
+      let len=row.toString(16).length,k=(len-1)>>>3;
+      while(row){
+        let x=Number(row>>sh[k])>>>0;
+        if(!x){k--;continue}
+        let j=k*32+31-Math.clz32(x);
+        if(piv[j]===undefined){piv[j]=row;rank++;added=true;break}
+        row^=piv[j];steps++;
+      }
+      need(added,"dependent frame");
+      if(rank%5000===0)log("bigint rank "+rank+" XORs "+steps);
+    }
+    log("bigint frame rank PASS "+rank+" XORs "+steps);return {rank,steps};
   }
   // Exact sparse incidence elimination with unit-column priority.
   if(phase==="rank-sparse"){
