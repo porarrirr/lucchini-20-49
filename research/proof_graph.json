@@ -596,6 +596,15 @@
         "selective-crown-refutation-interface",
         "g0-table-binary-cocycle"
       ]
+    },
+    "g0-bad-orbit-coverage": {
+      "title": "禁止された非単位商元を21個の具体的な共役類代表で覆う",
+      "issue": 5,
+      "state": "formal",
+      "module": "Lucchini.Research.G0BadOrbitCoverVerified",
+      "declaration": "Lucchini.G0BadOrbitCover.closedCover",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
