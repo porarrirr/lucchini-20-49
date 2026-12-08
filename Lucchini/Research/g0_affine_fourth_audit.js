@@ -73,7 +73,46 @@ function audit(data, Q) {
   }
   return check;
 }
-if(require.main===module){
+
+function formulaSelfTest() {
+  // Noncommutative bilinear cocycle with two independent central directions.
+  const C=(a,b)=>BigInt((((a>>1)&1)&(b&1))^((a&1)&(b&1))^
+    ((((a>>2)&1)&((b>>1)&1))<<1));
+  const lo=x=>Number(x&7n), mul=(x,y)=>(x^y)^(C(lo(x),lo(y))<<3n);
+  let trials=0, nonzero=0;
+  for(const period of [2,4])for(let seed=0;seed<256;seed++){
+    const f=Array.from({length:4},(_,i)=>BigInt((seed*(17+2*(i%period))+23*(i%period))&31));
+    const T=Array.from({length:4},(_,i)=>[0,1,2].map(j=>BigInt((seed>>j^i%period^j)&3)));
+    const F=Array.from({length:4},(_,i)=>[0,1].map(j=>BigInt((seed>>j^(i%period)*3)&3)));
+    const phi=(x,i)=>{
+      let z=0n;for(let j=0;j<3;j++)if(x>>BigInt(j)&1n)z^=T[i][j];
+      for(let j=0;j<2;j++)if(x>>BigInt(3+j)&1n)z^=F[i][j];
+      return (x&7n)|(z<<3n);
+    };
+    const base=f.reduce((v,w)=>mul(w,v),0n);
+    const odd=lo(f[1]^f[3]);
+    for(let x=0n;x<32n;x++){
+      let direct=0n, delta=C(lo(x),odd)^C(odd,lo(x));
+      for(let i=0;i<4;i++) {
+        direct=mul(mul(phi(x,(i+1)%4),f[i]),direct);
+        delta^=phi(x,i)>>3n;
+      }
+      if(direct!==(base^(delta<<3n)))throw Error("synthetic formula");
+      if(period===2&&delta!==0n)throw Error("synthetic period-two cancellation");
+      if(delta!==0n)nonzero++;
+      trials++;
+    }
+  }
+  // Explicit nonzero derivative distinguishes omission of the cocycle cross term.
+  const d=[0n,1n,0n,0n], a=2n;
+  const cross=C(lo(a),lo(d[1]))^C(lo(d[1]),lo(a));
+  if(cross===0n)throw Error("missing polarization negative control");
+  return {trials,nonzero,crossTermNegativeControl:true};
+}
+
+if(typeof module!=="undefined"&&require.main===module&&process.argv[2]==="--self-test"){
+  console.log(JSON.stringify(formulaSelfTest()));
+}else if(typeof module!=="undefined"&&require.main===module){
   if(process.argv.length!==4)throw Error("usage: node g0_affine_fourth_audit.js G0.bin REPLAY_SOURCE_DIR");
   const path=require("node:path"), fs=require("node:fs");
   const dir=path.resolve(process.argv[3]);
@@ -81,4 +120,4 @@ if(require.main===module){
   const {decodeCrown38}=require(path.join(dir,"g0_wreath_certificate_replay.js"));
   console.log(JSON.stringify(audit(decodeCrown38(fs.readFileSync(process.argv[2]),Q),Q)));
 }
-module.exports={audit};
+if(typeof module!=="undefined")module.exports={audit,formulaSelfTest};
