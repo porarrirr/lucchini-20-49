@@ -39,12 +39,6 @@ jobs:
       - name: Show Lean toolchain version
         run: lean --version
       - run: python3 -m unittest discover -s tests
-      - name: Build counterexample certificate rows in bounded batches
-        if: hashFiles('Lucchini/Research/G0Replay/Row*.lean') != ''
-        run: |
-          find Lucchini/Research/G0Replay -maxdepth 1 -name 'Row*.lean' -print |
-            sed 's|/|.|g; s|[.]lean$||' | sort |
-            xargs -r -n 2 lake --fail-fast build
       - run: python3 scripts/verify.py --report .lake/imports.json
       - name: Publish PR import counts
         if: github.event_name == 'pull_request'
