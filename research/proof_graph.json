@@ -16,6 +16,25 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "conjugate-power-norm": {
+      "title": "積の冪を共役元の積に展開する",
+      "issue": 3,
+      "state": "formal",
+      "declaration": "Lucchini.mul_pow_eq_conjugate_prod_mul_pow",
+      "module": "Lucchini.Research.ConjugatePowerNorm",
+      "depends_on": [],
+      "linked": []
+    },
+    "abelian-monolith-cyclic-detection": {
+      "title": "可換モノリス上の位数増加を巡回制限で判定する",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "research/strategies/abelian-monolith-cyclic-detection.md",
+      "depends_on": [
+        "conjugate-power-norm"
+      ],
+      "linked": []
     }
   }
 }
