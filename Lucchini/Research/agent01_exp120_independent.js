@@ -80,6 +80,23 @@ function audit(dualText,frameText,mode="full",providedOrbit=null) {
  if(mode==="orbit")return stats;
  // Exact rank of the original parity frame, using a word-oriented uint32 echelon basis.
  const fw=frameText.trim().split(/\n/).map(JSON.parse),piv=Array(n).fill(null);let rank=0;
+ if(mode==="rank-markowitz"){
+  // Sparse exact row operations with a minimum-row-weight pivot and
+  // a minimum-incidence column inside that row.
+  const rows=[],inc=Array.from({length:n},()=>new Set()),buckets=Array.from({length:n+1},()=>new Set());
+  let maxWeight=0,updates=0;
+  for(let w of fw){check(Array.isArray(w)&&w.every(a=>Number.isInteger(a)&&a!==0&&Math.abs(a)<=3)&&bad(qs[end(w)]),"frame provenance");
+   let row=new Set(),s=0;for(let k=0;k<4;k++)for(let a of w){let j=Math.abs(a)-1,u;if(a>0){u=3*s+j;s=right[u];}else{s=left[3*s+j];u=3*s+j;}let i=chord[u];if(i>=0){if(row.has(i))row.delete(i);else row.add(i);}}check(s===0&&row.size,"frame cycle");
+   let i=rows.length;rows.push(row);buckets[row.size].add(i);for(let j of row)inc[j].add(i);
+  }
+  let low=1;
+  while(rank<rows.length){while(low<=n&&!buckets[low].size)low++;check(low<=n,"zero residual rows");
+   let i=buckets[low].values().next().value,row=rows[i],col=-1,degree=Infinity;for(let j of row)if(inc[j].size<degree){col=j;degree=inc[j].size;}
+   maxWeight=Math.max(maxWeight,row.size);buckets[row.size].delete(i);for(let j of row)inc[j].delete(i);rows[i]=null;
+   for(let k of inc[col]){let r=rows[k];buckets[r.size].delete(k);for(let j of row){if(r.has(j)){r.delete(j);inc[j].delete(k);}else{r.add(j);inc[j].add(k);}updates++;}check(r.size,"dependent frame");buckets[r.size].add(k);low=Math.min(low,r.size);}
+   check(!inc[col].size,"pivot column");rank++;
+  }check(rank===n-d&&fw.length===rank,"frame rank");Object.assign(stats,{frameRank:rank,maxWeight,updates,elapsedMs:Date.now()-startTime});return stats;
+ }
  if(mode==="rank-sparse"){
   const piv=Array(n).fill(null);let steps=0,weight=0;
   for(let w of fw){check(Array.isArray(w)&&w.every(a=>Number.isInteger(a)&&a!==0&&Math.abs(a)<=3)&&bad(qs[end(w)]),"frame provenance");
