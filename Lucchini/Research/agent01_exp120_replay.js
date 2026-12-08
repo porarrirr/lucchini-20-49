@@ -109,6 +109,33 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
     need(rank===n-d,"frame rank");log("frame rank PASS "+rank+" elimination steps "+steps);
     if(phase==="rank")return {rank}
   }
+  // Exact sparse incidence elimination with unit-column priority.
+  if(phase==="rank-sparse"){
+    const rows=[], cols=Array.from({length:n},()=>new Set());
+    for(let w of frame4){
+      let a=new Set(),pos=0;
+      for(let x of w){let j=Math.abs(x)-1,k;if(x>0){k=3*pos+j;pos=right[k]}else{pos=left[3*pos+j];k=3*pos+j}let i=chord[k];if(i>=0){if(a.has(i))a.delete(i);else a.add(i)}}
+      need(pos===0&&a.size>0,"frame closed/nonempty");
+      let i=rows.length;rows.push(a);for(let c of a)cols[c].add(i);
+    }
+    const heap=[],unit=[];let rank=0,xors=0;
+    function push(i){let v=rows[i].size*n+i,k=heap.length;heap.push(v);while(k){let p=(k-1)>>1;if(heap[p]<=v)break;heap[k]=heap[p];k=p}heap[k]=v}
+    function pop(){let v=heap[0],x=heap.pop();if(heap.length){let k=0;while(2*k+1<heap.length){let j=2*k+1;if(j+1<heap.length&&heap[j+1]<heap[j])j++;if(heap[j]>=x)break;heap[k]=heap[j];k=j}heap[k]=x}return v}
+    rows.forEach((_,i)=>push(i));cols.forEach((a,i)=>{if(a.size===1)unit.push(i)});
+    while(rank<rows.length){
+      let i=-1,c=-1;
+      while(unit.length){let j=unit.pop();if(cols[j].size===1){c=j;i=cols[j].values().next().value;break}}
+      if(i<0){while(heap.length){let v=pop(),j=v%n;if(rows[j]&&rows[j].size===Math.floor(v/n)){i=j;break}}need(i>=0&&rows[i].size>0,"dependent frame");
+        for(let j of rows[i])if(c<0||cols[j].size<cols[c].size)c=j;
+      }
+      let a=rows[i];need(a&&a.has(c),"pivot incidence");
+      const others=Array.from(cols[c]);rows[i]=null;
+      for(let j of a){cols[j].delete(i);if(cols[j].size===1)unit.push(j)}
+      for(let k of others)if(k!==i){let b=rows[k];need(b&&b.has(c),"row incidence");for(let j of a){if(b.has(j)){b.delete(j);cols[j].delete(k);if(cols[j].size===1)unit.push(j)}else{b.add(j);cols[j].add(k)}}need(b.size>0,"dependent frame");push(k);xors++}
+      need(cols[c].size===0,"pivot column cleared");rank++;if(rank%5000===0)log("sparse rank "+rank+" row XORs "+xors);
+    }
+    log("sparse frame rank PASS "+rank+" row XORs "+xors);return {rank,xors}
+  }
   const bytesBig=a=>{let s="";for(let i=a.length-1;i>=0;i--)s+=a[i].toString(16).padStart(2,"0");return BigInt("0x"+(s||"0"))};
   const columns=colbytes.map(bytesBig);
   const sig=h=>{
@@ -132,12 +159,12 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
     need(orbit.length===66,"unexpected orbit rank");
     if(phase==="orbit")return {orbit,visited}
   }
-  need(Array.isArray(orbit)&&orbit.length===66,"orbit required");
+  need(Array.isArray(orbit)&&orbit.length>0&&orbit.length<=66,"orbit required");if(phase==="all"||phase==="frame")need(orbit.length===66,"full orbit required");
   // This phase can be replayed in separate invocations for the exact same orbit.
-  if(phase==="all"||phase==="frame"){
+  if(phase==="all"||phase==="frame"||phase==="frame-part"){
     let count=0;
     for(let h of orbit){let start=idx[h];for(let w of frame4){if(ev(start,w)!==0||!iszero())throw Error("frame value "+h+" "+count);count++}if(count%(11*frame4.length)===0)log("frame values "+count)}
-    log("full frame vanishing PASS "+count);if(phase==="frame")return {count}
+    log("full frame vanishing PASS "+count);if(phase==="frame"||phase==="frame-part")return {count,orbitCount:orbit.length}
   }
   const omegaTable=table(Array.from({length:d},(_,i)=>makeMask(Uint32Array.from({length:W},(_,j)=>j===(i>>>5)?1<<(i&31):0),cross,square)));
   const polarTable=table(Array.from({length:d},(_,i)=>makeMask(Uint32Array.from({length:W},(_,j)=>j===(i>>>5)?1<<(i&31):0),polar)));
@@ -160,8 +187,8 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
     }
     log("rep "+x+" PASS; pairs "+pairs)
   }
-  need(constants===1386&&norms===239778&&pairs===41481594,"complete counts");
-  return {constants,norms,pairs,orbit,visited,conclusion:"SURVIVES in full #96 augmented closure via exact dual certificate and marking pullback"};
+  need(constants===21*orbit.length&&norms===21*orbit.length*d&&pairs===21*orbit.length*d*d,"complete counts for supplied orbit");
+  return {constants,norms,pairs,orbit,visited,conclusion:phase==="all"?"SURVIVES in full #96 augmented closure via exact dual certificate and marking pullback":"PARTIAL PHASE: supplied orbit maps only"};
 }
 if(typeof module!=="undefined")module.exports={verify};
 if(typeof require!=="undefined"&&typeof module!=="undefined"&&require.main===module){
