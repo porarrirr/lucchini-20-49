@@ -16,6 +16,38 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "minimal-exponent-reduction": {
+      "title": "Kourovka 20.49 は極小指数群がすべて2生成であることと同値",
+      "state": "candidate",
+      "evidence": "`Lucchini/Research/MinimalExponent.lean`（Lean検証未実行）",
+      "depends_on": [],
+      "linked": []
+    },
+    "minimal-exponent-coprime-invariable": {
+      "title": "有限極小指数群は互いに素な不変生成系を持つ",
+      "state": "candidate",
+      "evidence": "`Lucchini/Research/CoprimeInvariable.lean`（Lean検証未実行）",
+      "depends_on": [
+        "subgroup-exponent-divides"
+      ],
+      "linked": []
+    },
+    "coprime-invariable-quotient": {
+      "title": "互いに素な不変生成性は全射準同型（商群）で保たれる",
+      "state": "candidate",
+      "evidence": "`Lucchini/Research/CoprimeInvariable.lean`（Lean検証未実行）",
+      "depends_on": [],
+      "linked": []
+    },
+    "nilpotent-same-exponent": {
+      "title": "任意の有限冪零群は同じ指数を持つ2生成（実際は巡回）部分群を持つ",
+      "state": "candidate",
+      "evidence": "`Lucchini/Research/Nilpotent.lean`（Lean検証未実行）",
+      "depends_on": [
+        "subgroup-exponent-divides"
+      ],
+      "linked": []
     }
   }
 }

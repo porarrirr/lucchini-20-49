@@ -19,6 +19,10 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| Kourovka 20.49 は極小指数群がすべて2生成であることと同値 (`minimal-exponent-reduction`) | 数学的証明候補 | `Lucchini/Research/MinimalExponent.lean`（Lean検証未実行） | — |
+| 有限極小指数群は互いに素な不変生成系を持つ (`minimal-exponent-coprime-invariable`) | 数学的証明候補 | `Lucchini/Research/CoprimeInvariable.lean`（Lean検証未実行） | `subgroup-exponent-divides` (予定) |
+| 互いに素な不変生成性は全射準同型（商群）で保たれる (`coprime-invariable-quotient`) | 数学的証明候補 | `Lucchini/Research/CoprimeInvariable.lean`（Lean検証未実行） | — |
+| 任意の有限冪零群は同じ指数を持つ2生成（実際は巡回）部分群を持つ (`nilpotent-same-exponent`) | 数学的証明候補 | `Lucchini/Research/Nilpotent.lean`（Lean検証未実行） | `subgroup-exponent-divides` (予定) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
