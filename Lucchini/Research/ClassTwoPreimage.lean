@@ -21,7 +21,7 @@ theorem power_fiber_invariant_of_defect
     change b k s = 1
     simpa only [hprod k s, hK k hk, hS s hs, one_mul] using hKS k hk s hs
   have hle : Subgroup.closure S ≤ (b k).ker :=
-    Subgroup.closure_le.mpr hsub
+    (Subgroup.closure_le (b k).ker).mpr hsub
   have hx : x ∈ Subgroup.closure S := by
     rw [hgen]
     exact Subgroup.mem_top x
