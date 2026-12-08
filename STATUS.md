@@ -59,6 +59,19 @@
 | 48本の関係式から商の位数上界を得る (`g0-quotient-bound-from-relators`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0ExtensionPresentation.card_quotient_le_of_short_relations` | `g0-crown-finite-translation-bound` (参照確認済み) |
 | 48関係と商への全射を使って提案した核と真の核を同定する (`g0-presentation-relations-kernel`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0ExtensionPresentation.kernel_of_short_relations` | `g0-quotient-bound-from-relators` (参照確認済み), `g0-relative-kernel-bound` (参照確認済み) |
 | 同じ多列データを使うブロック等式を座標等式に戻す (`g0-packed-shared-lane-identity`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0WideLane.packed_normalizer_lane` | — |
+| 階数1の余サイクルを256座標のビット演算にまとめる (`g0-striped-product`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0StripedArithmetic.read_stripeMul` | — |
+| 共通のラベル表から計算したブロックが群の語と一致する (`g0-block-word`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0StripedWord.evalBlock_spec` | `g0-striped-product` (参照確認済み), `g0-crown-key-coverage` (参照確認済み) |
+| すべてのブロック比較を埋め込んだ核への所属に変換する (`g0-block-word-membership`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0StripedWord.mem_base_of_evalBlock` | `g0-block-word` (参照確認済み), `g0-left-packed-word-eval` (参照確認済み), `g0-crown-key-coverage` (参照確認済み) |
+| 38列の共通座標データから関係語の比較対象を作る (`g0-block-shared-image`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0StripedImage.coord_imageStripe` | `g0-crown-key-coverage` (参照確認済み) |
+| 検査済みの置換プログラムで群の語を評価する (`g0-warp-program`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0FastWarp.evalFast_spec` | — |
+| 再利用可能な置換マスクと共通列から核所属を導く (`g0-cached-block-membership`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0CachedWarp.mem_base_of_cached` | `g0-warp-program` (参照確認済み), `g0-block-word-membership` (参照確認済み), `g0-block-shared-image` (参照確認済み), `g0-crown-key-coverage` (参照確認済み) |
+| 同じ38列の中心方向が固定されることを全座標に移す (`g0-block-center-fixed`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedBlockChecks.center_direction_all` | `g0-crown-key-coverage` (参照確認済み) |
+| 負の表が独立データではなく生成元の実際の逆元と一致する (`g0-cached-signed-lifts`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedSigned.signed_lift_spec` | `g0-crown-key-coverage` (参照確認済み) |
+| 同じラベル表と38列で検査した条件から基底部分群の正規化を得る (`g0-shared-normalizer`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedNormalizer.normalize_from_all_rows` | `g0-normalizer-basis-test` (参照確認済み), `g0-kernel-basis-gen` (参照確認済み) |
+| 検査した語の並びから短表示の群論条件を導く (`g0-short-word-format`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0ShortWordBridge.short_of_checked_words` | — |
+| 共役と48関係の証明書を構成群の核の定理に接続する (`g0-extension-kernel-from-word-checks`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0CandidateKernel.kernel_eq_range` | `g0-short-word-format` (参照確認済み), `g0-presentation-relations-kernel` (参照確認済み) |
+| 同じラベル表の2座標から位数8の証人を得る (`g0-shared-order-witness`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedEndpoint.marked_order_eight` | `g0-two-left-label-witness` (参照確認済み), `g0-table-binary-cocycle` (参照確認済み) |
+| 具体的クラウン上で反証に十分な条件を形式化する (`g0-shared-conditional-refutation`) [#5](https://github.com/porarrirr/lucchini-20-49/issues/5) | 形式検証済み | `Lucchini.G0SharedEndpoint.notKourovka_of_shared_candidate` | `g0-shared-order-witness` (参照確認済み), `selective-crown-refutation-interface` (参照確認済み), `g0-table-binary-cocycle` (参照確認済み) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
