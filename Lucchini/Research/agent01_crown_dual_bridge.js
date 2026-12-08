@@ -40,10 +40,11 @@ function verify(dualText,frameText,mode="all",report=()=>{}){
   const inverse=gens.map(g=>{let a=I;for(let j=0;j<8;j++){if(mul(g,a)===I)return a;a=mul(g,a)}throw Error("inverse")}),seen=new Set(),reps=[];
   for(let q of Q)if(q!==I&&bad(q)&&!seen.has(q)){reps.push(q);let queue=[q];seen.add(q);for(let x of queue)for(let j=0;j<3;j++){let y=mul(mul(gens[j],x),inverse[j]);need(bad(y),"bad conjugacy");if(!seen.has(y)){seen.add(y);queue.push(y)}}}need(reps.length===21&&seen.size===3915,"forbidden classes");
   const target=word([1,1,1,1])[1],root=translation(I),tmp=new Uint32Array(W);need(evalPath(target,root,tmp)===1&&zero(tmp),"target separator");
+  // Packed BigInt row XOR, with a monotone leading-word scan.
   const frame=[],piv=new Array(n),rw=Math.ceil(n/32),rows=new Uint32Array(rw);let rank=0;
   for(let l of frameText.trim().split(/\r?\n/)){let w=JSON.parse(l);need(Array.isArray(w)&&bad(Q[word(w)[0]]),"frame forbidden");let [end,a]=word([...w,...w,...w,...w]);need(end===0,"frame loop");frame.push(a);need(evalPath(a,root,tmp)===0&&zero(tmp),"root frame");rows.fill(0);let top=0;
     for(let e of a){let k=coord[Math.abs(e)-1];if(k>=0){rows[k>>>5]^=1<<(k&31);top=Math.max(top,k>>>5)}}
-    let inserted=false;for(let k=top;k>=0&&!inserted;k--)while(rows[k]){let p=32*k+31-Math.clz32(rows[k]),r=piv[p];if(!r){let s=[];for(let i=0;i<=k;i++)if(rows[i])s.push(i,rows[i]);piv[p]=Int32Array.from(s);rank++;inserted=true;break}for(let i=0;i<r.length;i+=2)rows[r[i]]^=r[i+1]}
+    let inserted=false,x=0n;for(let k=0;k<=top;k++)if(rows[k])x^=BigInt(rows[k])<<BigInt(k*32);let k=top;while(x){const w=Number(x>>BigInt(k*32));if(!w){--k;continue}const p=32*k+31-Math.clz32(w);if(piv[p]===undefined){piv[p]=x;rank++;inserted=true;break}x^=piv[p];}
     need(inserted,"dependent frame")
   }
   need(rank===n-d&&frame.length===rank,"frame rank");report({stage:"frame",rank,bad2,bad4,good,classes:reps.length,target:1});if(mode==="frame")return {rank,bad2,bad4,good,classes:reps.length,target:1};
