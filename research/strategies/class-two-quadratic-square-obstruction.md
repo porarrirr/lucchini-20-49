@@ -38,6 +38,29 @@ Assuming the prior abelian-kernel exclusion for this Q (e.g. #36, #52), every ma
 
 The intersection condition cannot simply be deleted: let P=(D8 × C8)/<(r²,a⁴)>, with r a rotation and a generating C8; K is the image of D8 × <a²>. K has class two and exponent four, P/K=C2, x= image(a) centralizes K, has order eight and x⁴=r² in [K,K]∩Z(K)². This is only a small obstruction example for the general implication, not a selective extension of the crown.
 
+
+## 5. Exact augmented binary elimination (stronger than the necessary square test)
+
+Let n=30721, A=F2^n be the free Schreier parity space, and L:A→U the quotient map computed above (write D=ker L, renaming the earlier normal subgroup by its image here). Keep the parity of every original Schreier generator; compress only the central coordinates. Define a finite class-two exponent-four group B on A × Γ(U), with product
+
+    (a,z)(b,t)=(a+b, z+t+c(La,Lb)),
+
+where c(v,w) has diagonal coordinates v_i w_i and off-diagonal coordinates v_j w_i for i<j. Bilinearity proves associativity, and c(v,v)=γ(v). The map R→B taking each original free generator r_i to (e_i,0) is onto: the parities generate A, while squares and commutators generate all of Γ(U) because L is onto. Equivalently B is the free class-two exponent-four quotient of R with the central kernel of Γ(A)→Γ(U) factored out. This kernel is F-invariant: the action on Γ(A) is functorial in the linear action on A, and D is F-invariant. Thus conjugation by F descends to B.
+
+Every selective extension with a class-two exponent-four kernel factors through this construction on R. Its commutator and square map factors through U, so the central kernel just killed maps to identity. The preimage of D in B is central elementary abelian, with ordinary addition on D × Γ(U). All forbidden fourth-power relators lie there. Their F-normal closure is precisely the linear span of their F-conjugates; conjugation by R on this subspace is trivial. There are no hidden nonabelian collection corrections when adding relation rows in this subspace.
+
+In particular evaluate an oriented Schreier word by toggling its parity coordinates and collecting its central coordinates with c; an inverse letter with parity v contributes the extra γ(v). If a forbidden relation word has coordinates (a,z), it yields a row of a binary augmented system. Eliminate the a coordinates first, keeping central coordinates alongside them. Dependent a-rows can produce new pure-central rows. For a necessary test it is enough to close only the binary independent raw relation words. For an EXACT closure one must also keep every raw word that increases the central rank and process its three generator conjugates. Because conjugation is linear on D × Γ(U), closing this independent spanning set gives the complete F-invariant subspace of the selected relators. In the covering graph, conjugation by a free generator simply left-translates a closed oriented path; prefix/suffix tree paths contribute no Schreier letters. This avoids explicit enumeration of Q-conjugates.
+
+For the cyclic transfer seed rows, use actual words: a fundamental loop of Y/<q> represents s projecting to q^j. If j is odd take s^4. If j is even let r=s t^(-j) with t a lift of q, and take (rt)^4 t^(-4). Their binary images are the transfer rows because transfer is additive and the parity of j determines the constant term. Each word really is a product of forbidden fourth powers. Impose all such seed rows and close them. Their parities span D by the transfer proof. Hence the resulting quotient has Frattini quotient U, and the d chosen nonpivot Schreier generators generate its finite 2-kernel by the Burnside basis theorem. At this point add the constant, single and ordered pair fourth powers using these d generators for representatives of all forbidden involution and order-four conjugacy classes, closing again after each representative. The class-two pair identity in #54 proves all forbidden fourth powers then vanish. The kernel quotient is finite, with order at most 2^(d+dim Γ(U)); no enumeration of its elements is needed.
+
+The target is the pure central vector γ(L([x²])). If killed at any stage, the marked order-eight branch is impossible. If it survives the COMPLETED exact closure, the quotient F/N itself is a selective extension with exponent 120: good involution lifts have 2-order at most eight, bad lifts at most four, and the 2-kernel has exponent at most four. By the independent crown criterion in #18 this would refute 20.49. No survivor of a prefix or necessary test is enough for that conclusion. All good invertible translation matrices can be normalized to w0 by right GL2(F4) action commuting with H, so the fixed marking does not exclude possible witnesses.
+
+For m=4 and a forbidden order-four q, the #54 mixed row can also be expressed using N=q+1 on U (N³=0 by the norm relations). Writing B(v,u) for the polar coordinate vector of Γ(U), the row is
+
+    B(v,N²u)+B(Nv,Nu)+B(N²v,u)+B(N²v,Nu)+B(N²v,N²u).
+
+Expand sum_{i<j} B(q^i v,q^j u) in characteristic two to obtain this formula. The optional mixed test uses all ordered basis pairs for 15 order-four conjugacy representatives (not their full Q-closure); this is a necessary test only.
+
 ## Status
 
 Paper proof candidate; independent mathematical review and Lean formalization required. The binary graph and quadratic test are exact finite computations, with results recorded separately after execution. No modification to Target, Result, graph, STATUS, active route or verifier. Even a negative result for this branch does not resolve exponent-16 class-two kernels, higher-class kernels, other crowns or the main conjecture.
