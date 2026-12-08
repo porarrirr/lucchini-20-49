@@ -248,7 +248,35 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
     // Symmetric polarization of c: the diagonal cancels.
     for(let i=0;i<d;i++)for(let j=0;j<i;j++)if((cross[i][j>>>5]>>>(j&31))&1){
       polar[i*W+(j>>>5)]^=1<<(j&31);polar[j*W+(i>>>5)]^=1<<(i&31)}
-    function polarMask(v,out,oi){for(let i=0;i<d;i++)if(dot(v,0,polar,i*W))out[oi+(i>>>5)]^=1<<(i&31)}
+    const blocks=Math.ceil(d/8),pt=new Uint32Array(blocks*256*W);
+    for(let b=0;b<blocks;b++)for(let v=1;v<256;v++){
+      const bit=31-Math.clz32(v&-v),k=b*8+bit,p=(b*256+v)*W,r=(b*256+(v&(v-1)))*W;
+      for(let j=0;j<W;j++)pt[p+j]=pt[r+j]^(k<d?polar[k*W+j]:0);
+    }
+    function polarMask(v,out,oi){
+      for(let b=0;b<blocks;b++){const x=v[b>>>2]>>>((b&3)*8)&255,p=(b*256+x)*W;
+        for(let j=0;j<W;j++)out[oi+j]^=pt[p+j]}
+    }
+    // Check all ordered pairs at once: transpose the second argument,
+    // then use a four-bit lookup table for exact GF(2) matrix products.
+    function mixedPacked(suff,masks){
+      const width=3*W,bits=32*width,blocks=bits/4;
+      const tr=new Uint32Array(bits*W),tab=new Uint32Array(blocks*16*W),out=new Uint32Array(W);
+      for(let j=0;j<d;j++)for(let k=0;k<width;k++){
+        let x=masks[j*width+k];while(x){const b=31-Math.clz32(x&-x);
+          tr[(k*32+b)*W+(j>>>5)]|=1<<(j&31);x=(x&(x-1))>>>0}
+      }
+      for(let b=0;b<blocks;b++)for(let v=1;v<16;v++){
+        const k=b*4+31-Math.clz32(v&-v),p=(b*16+v)*W,r=(b*16+(v&(v-1)))*W;
+        for(let j=0;j<W;j++)tab[p+j]=tab[r+j]^tr[k*W+j];
+      }
+      for(let i=0;i<d;i++){
+        out.fill(0);
+        for(let b=0;b<blocks;b++){const v=suff[i*width+(b>>>3)]>>>((b&7)*4)&15;
+          if(v){const p=(b*16+v)*W;for(let j=0;j<W;j++)out[j]^=tab[p+j]}}
+        check(out.every(x=>x===0),"forbidden mixed packed row "+i);
+      }
+    }
     for(const a of reps.slice(from,to)){const t=paths[idx[a]],powers=[e,a,mul(a,a),mul(mul(a,a),a)];
       for(const h of orbit){
         const constval=evFree(h,t,4);check(zero(constval,0),"forbidden constant");constants++;
@@ -269,10 +297,13 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
             for(let l=k+1;l<4;l++)for(let j=0;j<W;j++)suff[pos+j]^=seq[l][j];
           }
         }
-        for(let i=0;i<d;i++)for(let j=0;j<d;j++){
+        mixedPacked(suff,masks);
+        // Independent direct dot-product regression on the identity map.
+        if(h===e)for(let i=0;i<d;i++)for(let j=0;j<d;j++){
           let x=0,p=i*3*W,r=j*3*W;for(let k=0;k<3*W;k++)x^=suff[p+k]&masks[r+k];
-          check(parity(x)===0,"forbidden mixed "+a+" "+h+" "+i+" "+j);pairs++;
+          check(parity(x)===0,"forbidden mixed direct "+a+" "+i+" "+j);
         }
+        pairs+=d*d;
       }
       say("FIBER "+a+": "+constants+" constants, "+norms+" singles, "+pairs+" ordered mixed checks");
     }
