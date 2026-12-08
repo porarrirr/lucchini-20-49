@@ -224,6 +224,81 @@
       "module": "Lucchini.Research.CrownF4PackedWalk",
       "depends_on": [],
       "linked": []
+    },
+    "g0-table-binary-cocycle": {
+      "title": "3＋35ビットの余サイクル表から指数4以下の群を構成する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.CrownG0Packing.kernel_four",
+      "module": "Lucchini.Research.CrownG0Packing",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-left-coordinate": {
+      "title": "左座標の積が既存のwreath群演算と一致する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.WreathLeftCoordinate.ofLeft_mul",
+      "module": "Lucchini.Research.WreathLeftCoordinate",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-two-left-label-witness": {
+      "title": "左wreathの2つのラベルから位数8の証人を得る",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.WreathLeftCoordinate.order_eight_of_two_left_labels",
+      "module": "Lucchini.Research.WreathLeftCoordinate",
+      "depends_on": [
+        "g0-left-coordinate"
+      ],
+      "linked": [
+        "g0-left-coordinate"
+      ]
+    },
+    "g0-triangle-60": {
+      "title": "（2,3,5）三角表示から位数の上界60を得る",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.Triangle235.card_closure_le_sixty",
+      "module": "Lucchini.Research.Triangle235",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-crown-presentation-bound": {
+      "title": "48関係の群論による冠積の位数上界",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.CrownShortPresentation.card_le_of_translation_quotient",
+      "module": "Lucchini.Research.CrownShortPresentation",
+      "depends_on": [
+        "g0-triangle-60"
+      ],
+      "linked": [
+        "g0-triangle-60"
+      ]
+    },
+    "g0-crown-finite-translation-bound": {
+      "title": "8つの翻訳元とその共役関係から冠積の位数を抑える",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.CrownShortPresentation.card_le_of_three_generators",
+      "module": "Lucchini.Research.CrownShortPresentation",
+      "depends_on": [
+        "g0-crown-presentation-bound"
+      ],
+      "linked": [
+        "g0-crown-presentation-bound"
+      ]
+    },
+    "g0-relative-kernel-bound": {
+      "title": "表現で得た位数上界と全射から提案核が真の核と一致する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.CrownShortPresentation.ker_eq_of_surjective_relative_bound",
+      "module": "Lucchini.Research.CrownShortPresentation",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
