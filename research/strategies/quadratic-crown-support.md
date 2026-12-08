@@ -52,3 +52,9 @@ For t=2, class-2 collection alone cannot force a singleton witness. Example D8=<
 First remaining obligation in this extension class: exclude t=2 with dim_D A≥2 and a nonzero alternating balanced cross term (or construct an exponent-minimal example). For odd p a witness must have h of maximal p-order in Q; if h fixes N, its action must have at least two Jordan blocks of size m-1 over D. For general crown quotients the kernel may not satisfy the hypotheses, so further reduction is required. No claim of full proof or formal verification.
 
 Related evidence: [PR #8](https://github.com/porarrirr/lucchini-20-49/pull/8) excludes split same-characteristic irreducible extensions and arbitrary cross-characteristic p-group kernels. This note treats nonsplit same-characteristic elementary abelian kernels under the stated centrality condition. The proof uses only elementary finite-group arguments and the explicit crown semidirect product.
+
+## Reproducible illustration and verification status
+
+Run `python3 Lucchini/Research/crown_support_check.py`. Python 3.13.5, fixed seed 2049, 600 sampled coordinate triples (200 for each H component) in the explicit group of order 3^14 with Q=(F_3^4)^3 ⋊ C3, where the action has two size-2 Jordan blocks. All subset and commutator identities passed; 231 triples had nonzero full powers. This is a scoped illustration of the collection identity, not an exhaustive group-library search, not a test of irreducibility (A here is reducible), and not a proof of the universal statement. The paper argument above is independent of the experiment.
+
+Lean/Lake unavailable in the local execution environment, and git ls-remote failed with GitHub DNS resolution error. Project verifier not run, no PR opened under AGENTS.md; next command after checkout is `python3 scripts/verify.py`. The graph is unchanged and all new results remain at paper-proof level pending independent review.
