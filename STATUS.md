@@ -19,6 +19,7 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| SL2(4) 冠商のアーベル核排除と最大2冪証人の交換子条件 (`sl2-4-abelian-kernel-lattice-exclusion`) [#2](https://github.com/porarrirr/lucchini-20-49/issues/2) | 数学的証明候補 | [厳密 mod 4 計算と証明候補](research/strategies/sl2-4-mod4-lattice-exclusion.md) | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
