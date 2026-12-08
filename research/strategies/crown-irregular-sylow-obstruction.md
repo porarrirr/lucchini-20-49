@@ -32,10 +32,20 @@ In a crown with identical coordinates, exp Q=exp(V semidirect H): Q embeds in (V
 
 This excludes all central extensions of the s=1 generator-critical crowns, and more generally all extensions for which the p-kernel is centralized in the indicated Sylow subgroup of the preimage of W. It does not require centrality of the full kernel or any special choice of H. It is stronger than a restriction only on Sylow subgroups of G; the smaller T must already exhibit the obstruction.
 
+### Further restrictions in the s=1 case
+
+Write p^k=exp(T intersect K); this is the p-part of exp K since the intersection of a Sylow p-subgroup with a normal subgroup is Sylow. From T/(T intersect K) elementary abelian, exp T<=p^(k+1). Also K<=M_{V_1} implies k<a by section 1(i). Therefore k=a-1 exactly; moreover v_p(exp Q)<=k. Every maximal-order p-element x has x^p of order p^k in K.
+
+If p=2, v_2(exp Q)>=2 as above, so k>=2. In particular even a noncentral elementary abelian 2-kernel is impossible.
+
+For any p, suppose K is elementary abelian and completely reducible as an F_p Q-module under conjugation (the action factors through Q since K is abelian). Each irreducible summand is fixed pointwise by W: a finite p-group acting on a nonzero F_p-vector space has nonzero fixed vectors, by the orbit counting congruence, and W is normal in Q, so its fixed space is Q-invariant. Irreducibility forces the whole summand to be fixed. Thus W acts trivially on K, and K is central in T. Section 3 excludes this case. In particular a same-characteristic elementary abelian minimal normal kernel is impossible, split or nonsplit, when s=1. This argument does not assert complete reducibility for an arbitrary elementary abelian kernel.
+
+If p is odd and K has exponent p, the remaining s=1 case requires a=2, v_p(exp Q)=1, and a nontrivial action of W on K when K is an elementary abelian p-group. In particular every order-p element h of H has (h-1)^(p-1)=0 on V, since the pth power of (v,h) is ((1+h+...+h^(p-1))v,1) and the norm polynomial equals (h-1)^(p-1) in characteristic p.
+
 ## 4. Remaining obligation, scope and verification
 
-The order-factorization property alone is not contradictory: D8 has exponent 4 and is the product of the two Klein four subgroups <r^2,s> and <r^2,rs>, both of exponent 2. This is a local example, not a counterexample to 20.49 and not a generator-critical crown extension satisfying the full assumptions.
+The order-factorization property alone is not contradictory: the regular wreath product C_p wr C_p is a product of its elementary abelian base C_p^p and a cyclic complement of order p, but has exponent p^2 (the pth power of a product of one coordinate generator and the cyclic shift is the nontrivial product of all coordinate generators). Its order is p^(p+1), so the order bound cannot be improved using the factorization property alone. For p=2 this is D8. These are local examples, not counterexamples to 20.49 and not generator-critical crown extensions satisfying the full assumptions.
 
-Remaining goal: exclude a generator-critical abelian crown extension whose relevant Sylow preimages are nonregular and, for s=1, have noncentral p-kernel, or construct an exponent-minimal example. In particular the proof here does not exclude arbitrary nonsplit elementary abelian kernels. Novelty relative to all literature is not claimed.
+Remaining goal: exclude a generator-critical abelian crown extension whose relevant Sylow preimages are nonregular and, for s=1, have noncentral p-kernel, or construct an exponent-minimal example. In particular arbitrary nonsplit elementary abelian kernels are not excluded, but in the s=1 case they must have odd p, exponent-p quotient p-part, and a nonsemisimple action of Q. Novelty relative to all literature is not claimed.
 
 No changes to Target, Result, proof graph, STATUS or active_route. This is mathematical exploration, not a formal Lean theorem. Local lean/lake/elan were not found, and git ls-remote failed with DNS resolution for github.com. Therefore scripts/verify.py could not run here and no PR is opened before verification. From a fresh checkout of this branch, run lake exe cache get and python3 scripts/verify.py; request independent mathematical review under #5. The verifier will not check these prose proofs.
