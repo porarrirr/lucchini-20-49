@@ -141,6 +141,7 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
   for(const h of gens)parityAction(h);
   say("PARITY ACTION: "+(3*n)+" original generators checked");
 
+  if(mode==="preflight")return {n,d,bad2,bad4,reps};
   function echelon(size){
     const words=Math.ceil(size/32),piv=new Array(size),row=new Uint32Array(words);let rank=0;
     function add(a,high){
@@ -156,7 +157,7 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
     return {row,add,get rank(){return rank}};
   }
 
-  function frameData(){
+  function frameData(rankCheck=true){
     const words=frameText.trim().split(/\r?\n/),rows=[],el=echelon(n);
     check(words.length===n-d,"frame count");
     for(let i=0;i<words.length;i++){
@@ -164,10 +165,10 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
       const v=walk(0,w);check(orderBad(q[v])>0,"nonforbidden frame word");
       let row=[],hi=0;el.row.fill(0);
       check(walk(0,w,4,(ed,sign)=>{const a=ci[ed];if(a>=0){row.push(sign*(a+1));el.row[a>>>5]^=1<<(a&31);hi=Math.max(hi,a>>>5)}})===0,"frame word not closed");
-      check(el.add(el.row,hi),"dependent frame row "+i);
+      if(rankCheck)check(el.add(el.row,hi),"dependent frame row "+i);
       rows.push(Int32Array.from(row));
     }
-    check(el.rank===n-d,"frame rank");say("FRAME RANK: "+el.rank+" independent genuine fourth powers");return rows;
+    if(rankCheck){check(el.rank===n-d,"frame rank");say("FRAME RANK: "+el.rank+" independent genuine fourth powers");}return rows;
   }
   function frameCheck(raw,rows){
     const v=new Uint32Array(W);
@@ -229,8 +230,9 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
     return {constants,norms,pairs};
   }
   if(mode==="fibers"){check(Array.isArray(suppliedOrbit)&&suppliedOrbit[0]===e,"missing orbit");return fibers(suppliedOrbit)}
-  const rows=frameData(),orbit=orbitCheck(rows);
-  if(mode==="orbit")return orbit;
+  if(mode==="rank"){frameData();return {rank:n-d};}
+  const rows=frameData(mode!=="orbit-unchecked-rank"),orbit=orbitCheck(rows);
+  if(mode==="orbit"||mode==="orbit-unchecked-rank")return orbit;
   return {orbit,...fibers(orbit)};
 }
 if(typeof module!=="undefined")module.exports=verify;
