@@ -5,6 +5,7 @@ Only a prefix of bad-power relations is needed. All arithmetic is exact.
 Python 3.13.5, NumPy 2.3.5.
 """
 import numpy as np
+from collections import Counter
 from sylow_voltage_certificate import verify, GENS, mat, det, prod, I, U, IDENTITY, forbidden
 
 def main():
@@ -131,6 +132,15 @@ def main():
     assert (count,len(basis),contains(target))==(512,525,True)
     print("Induced repair: bad elements processed",count,"span rank",len(basis),
           "target killed",contains(target))
+    weights=Counter()
+    for w in range(256):
+        if not det(w): continue
+        a=power((w,I),rt((w,I)))
+        weights[a.bit_count()]+=1
+        assert contains(a),w
+    assert weights=={15360:120,0:60}
+    assert np.all((R%2)==(R[:,:1]%2))
+    print("All 180 good canonical fourth powers killed",dict(weights))
 
 if __name__=="__main__":
     main()
