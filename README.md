@@ -6,6 +6,33 @@ Kourovka Notebook 20.49 の問いは、任意の有限群に、その群と同�
 
 [Lucchini/Target.lean](Lucchini/Target.lean) は [Formal Conjectures の固定リビジョン](https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Kourovka/20_49.lean) の主定理文をそのまま収録しています。名前空間と名前を保ち、証明ボディが必要にならないよう `Prop` として定義しています。
 
+## Mathematical scope
+
+Kourovka Notebook Problem 20.49, posed by Andrea Lucchini, asks whether
+every finite group contains a two-generated subgroup with the same
+exponent. Here exponent means the least common multiple of the element
+orders, not the index of a subgroup. The [Challenge](Challenge.lean)
+negates the question as stated in Formal Conjectures, with no extra
+hypotheses. The [Solution](Solution.lean) verifies a witness of exponent
+120: for every pair of its elements, the subgroup they generate has
+exponent different from 120.
+
+The [Kourovka Notebook](https://arxiv.org/html/1401.0300v51#S20) records
+a positive answer for finite soluble groups. Formal Conjectures also
+records the three-generator variant, citing
+[Detomi and Lucchini (2013)](https://doi.org/10.1112/jlms/jds076).
+Neither variant is contradicted. See also the
+[literature notes](research/literature.md). The counterexample construction
+was developed in this project, but we have not established novelty.
+
+Lean checks the finite certificate, not the search that found it. The
+[certificate notes](research/certificates/crown-g0-v1/README.md) describe
+the construction and its checks. The solution uses only `propext`,
+`Quot.sound`, and `Classical.choice`; the placeholder in the Challenge
+does not enter the Solution proof. [The metadata](formalization.yaml)
+records authorship, AI assistance, and the lack of an independent human
+review. The source is available under the [Apache-2.0 licence](LICENSE).
+
 ## ビルドと検証
 
 このブランチは Palomar への登録用です。`Challenge.lean` に元の命題の否定を記載し、`Solution.lean` で同じ命題を証明します。両者の照合は、Linux で bubblewrap を用意して `lake exe cache get` と `lake comparator` を実行します。

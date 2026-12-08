@@ -15,7 +15,7 @@ project:
   license: "Apache-2.0"
 
 classification:
-  arxiv: ["math.GR", "math.LO"]
+  arxiv: ["math.GR"]
   msc2020: ["20D60", "20E22"]
 
 sources:
@@ -25,7 +25,7 @@ sources:
     location: "https://github.com/porarrirr/lucchini-20-49/pull/162"
     note: "The public proof development and verification record."
   - title: "The Kourovka Notebook, Problem 20.49"
-    type: "problem book"
+    type: "book"
     id: "arXiv:1401.0300v51"
     location: "https://arxiv.org/html/1401.0300v51#S20"
     contributors:
@@ -72,7 +72,6 @@ fidelity:
 
 review:
   status: "self-assessed"
-  reviewers: ["none"]
   notes: >-
     Compared the statement against the original question and the fixed Formal
     Conjectures statement. The proof on PR #162 passed per-module replay on
