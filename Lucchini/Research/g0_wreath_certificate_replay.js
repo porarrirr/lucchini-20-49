@@ -1,5 +1,32 @@
 // Replays an exported #149 wreath certificate; no closure/extractor dependencies.
 "use strict";
+// Byte-for-byte input agreement with the independent CROWN38 exporter.
+function decodeCrown38(bytes, q, centralBits=35) {
+  const ok=(x,m)=>{if(!x)throw Error("CROWN38 "+m);};
+  const magic=[67,82,79,87,78,51,56,0], k=3+centralBits;
+  const words=3+q.linearCodes.length+3+64+(3+k)*q.n;
+  ok(bytes.length===8+8*words,"length");
+  ok(magic.every((v,i)=>bytes[i]===v),"header");
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let i=8;
+  function read() {
+    const v=view.getBigUint64(i,true);i+=8;
+    ok(v<=BigInt(Number.MAX_SAFE_INTEGER),"integer range");
+    return Number(v);
+  }
+  ok(read()===q.n&&read()===3&&read()===centralBits,"dimensions");
+  for(const m of q.linearCodes)ok(read()===m,"linear factor ordering");
+  for(const g of q.gens)ok(read()===g,"quotient marking");
+  function matrix(rows,cols,bits) {
+    return Array.from({length:rows},()=>Array.from({length:cols},()=>{
+      const value=read();ok(value<2**bits,"coordinate range");return value;
+    }));
+  }
+  const coc=matrix(8,8,centralBits),lifts=matrix(3,q.n,k),phi=matrix(k,q.n,k);
+  ok(i===bytes.length,"trailing bytes");
+  return {coc,lifts,phi};
+}
+
 function replay(data, quotient, centralBits=35) {
   const {n,gens,mul,inv,rel,bad}=quotient;
   const k=3+centralBits;
@@ -109,7 +136,7 @@ function replay(data, quotient, centralBits=35) {
     normalization:3*k*n,relators:rel.length,badPowers,orderEight:true};
 }
 function selfTest() {
-  const q={n:4,gens:[1,0,2],mul:(a,b)=>a^b,inv:x=>x,rel:[[1,1],[2],[3,3],[1,3,-1,-3]],bad:[1]};
+  const q={n:4,gens:[1,0,2],linearCodes:[9,23,18,77],mul:(a,b)=>a^b,inv:x=>x,rel:[[1,1],[2],[3,3],[1,3,-1,-3]],bad:[1]};
   const data={
     // D8 x C2 with r=e0, reflection=e1, and conjugation lift alpha(r)=r, alpha(s)=rs.
     coc:Array.from({length:8},(_,a)=>Array.from({length:8},(_,b)=>((a&1)^((a>>1)&1))&(b&1))),
@@ -127,16 +154,35 @@ function selfTest() {
   reject(d=>d.phi[0][1]=2,"square");
   reject(d=>d.lifts[2]=[0,0,0,0],"normalization");
   reject((d,Q)=>Q.bad=[2],"bad fourth power");
-  return {selfTest:pass,nonabelian:true,negativeControls:4};
+  // Model the exporter's uint64-le framing without depending on Node Buffer.
+  const words=[q.n,3,1,...q.linearCodes,...q.gens,...data.coc.flat(),...data.lifts.flat(),...data.phi.flat()];
+  const bytes=new Uint8Array(8+8*words.length);
+  bytes.set([67,82,79,87,78,51,56,0]);
+  const view=new DataView(bytes.buffer);
+  words.forEach((x,i)=>view.setBigUint64(8+8*i,BigInt(x),true));
+  const binary=replay(decodeCrown38(bytes,q,1),q,1);
+  if(JSON.stringify(pass)!==JSON.stringify(binary))throw Error("binary replay mismatch");
+  function rejectBytes(b,m) {
+    let err;
+    try{decodeCrown38(b,q,1);}catch(e){err=e.message;}
+    if(!err?.includes(m))throw Error("expected binary "+m+", got "+err);
+  }
+  rejectBytes(bytes.subarray(0,bytes.length-1),"length");
+  const reordered=bytes.slice();reordered[8+3*8]^=1;
+  rejectBytes(reordered,"linear factor ordering");
+  const wrongMark=bytes.slice();wrongMark[8+(3+q.linearCodes.length)*8]^=1;
+  rejectBytes(wrongMark,"quotient marking");
+  return {selfTest:pass,nonabelian:true,binaryReplay:true,negativeControls:7};
 }
 if(typeof module!=="undefined"){
-  module.exports={replay,selfTest};
+  module.exports={replay,selfTest,decodeCrown38};
   if(require.main===module){
     if(process.argv[2]==="--self-test")console.log(JSON.stringify(selfTest()));
     else{
-      if(process.argv.length!==3)throw Error("usage: node g0_wreath_certificate_replay.js FILE.json");
-      const data=JSON.parse(require("node:fs").readFileSync(process.argv[2],"utf8"));
+      if(process.argv.length!==3)throw Error("usage: node g0_wreath_certificate_replay.js FILE.bin|FILE.json");
+      const raw=require("node:fs").readFileSync(process.argv[2]);
       const q=require("./g0_wreath_presentation_audit.js").buildQ();
+      const data=process.argv[2].endsWith(".json")?JSON.parse(raw.toString("utf8")):decodeCrown38(raw,q);
       console.log(JSON.stringify(replay(data,q)));
     }
   }
