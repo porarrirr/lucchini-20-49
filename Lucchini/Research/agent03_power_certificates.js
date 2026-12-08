@@ -6,7 +6,7 @@ const api = (function certificateModule() {
   const zeros=n=>Array(n).fill(0);
   const inverse=w=>w.slice().reverse().map(x=>-x);
   const power=(w,k)=>Array.from({length:k},()=>w).flat();
-  function crown(){
+  function crown(marking="96"){
     const fm=(a,b)=>{let r=0;while(b){if(b&1)r^=a;b>>=1;a<<=1;if(a&4)a^=7}return r};
     const mm=(a,b)=>[fm(a[0],b[0])^fm(a[1],b[2]),fm(a[0],b[1])^fm(a[1],b[3]),fm(a[2],b[0])^fm(a[3],b[2]),fm(a[2],b[1])^fm(a[3],b[3])];
     const H=[[1,0,0,1]];
@@ -29,6 +29,17 @@ const api = (function certificateModule() {
     ok(gen&&H.length===60);
     const good=x=>x>>8===0 && (fm(x&3,x>>6&3)^fm(x>>2&3,x>>4&3))!==0;
     const bad=x=>[1,2,4].includes(ord(x))&&!good(x);
+    if(marking==="93"){
+      // #93 uses translation first, fixed matrices encoded as 84 and 148,
+      // and BFS vertex numbers, unlike #96's raw element numbers.
+      const dec=n=>Array.from({length:4},(_,i)=>n>>(2*i)&3);
+      const raw=[65,idx.get(dec(84).join())<<8,idx.get(dec(148).join())<<8];
+      const ids=[0],back=new Map([[0,0]]);
+      for(const q of ids)for(const g of raw){const v=mul(q,g);if(!back.has(v)){back.set(v,ids.length);ids.push(v)}}
+      ok(ids.length===15360);
+      return graph(15360,raw.map(x=>back.get(x)),(x,y)=>back.get(mul(ids[x],ids[y])),x=>bad(ids[x]),1);
+    }
+    ok(marking==="96","unknown marking");
     return graph(15360,gen,mul,bad,3);
   }
   function graph(N,gen,mul,bad,target){
@@ -50,7 +61,7 @@ const api = (function certificateModule() {
       }
       return {q,out};
     }
-    return {N,gen,mul,bad,target,paths,basis,trace,n:chords.length};
+    return {N,gen,mul,bad,target,paths,basis,trace,n:chords.length,chords,coord,queue};
   }
   function sparseAdd(a,key,x,m){let y=mod((a.get(key)||0)+x,m);if(y)a.set(key,y);else a.delete(key)}
   function same(a,b){return a.size===b.size&&[...a].every(([k,v])=>b.get(k)===v)}
@@ -73,7 +84,7 @@ const api = (function certificateModule() {
   function loop(G,w){const t=G.trace(w);ok(t.q===0,"non-kernel word");return t.out}
   function member(G,C){
     ok(C.mode===120||C.mode===240);ok(Array.isArray(C.terms));
-    const x=[G.target],m=C.mode===120?4:4;
+    const x=[G.target],m=4;
     const target=loop(G,power(x,m));
     const sum=[new Map(),new Map()];let product=[];
     for(const item of C.terms){
@@ -81,7 +92,7 @@ const api = (function certificateModule() {
       ok(Number.isSafeInteger(coefficient)&&coefficient>=0&&coefficient<4,"coefficient must be 0..3");
       ok(G.bad(G.trace(word).q),"not a forbidden fiber");
       const r=loop(G,power(word,4));
-      if(C.mode===120)for(let i=0;i<coefficient;i++)product.push(...r);
+      if(C.mode===120)for(let i=0;i<coefficient;i++)for(const letter of r)product.push(letter);
       else rawLog(r).forEach((a,i)=>{for(const [k,v] of a)sparseAdd(sum[i],k,v*coefficient,4)});
     }
     const result=C.mode===120?raw120(product):sum;
@@ -230,7 +241,7 @@ if (require.main === module) {
   if (process.argv[2] === '--self-test') console.log(JSON.stringify(api.selftest()));
   else {
     const c = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
-    const result = api.verify(api.crown(), c, x => console.error(JSON.stringify(x)));
+    const result = api.verify(api.crown(c.marking || '96'), c, x => console.error(JSON.stringify(x)));
     console.log(result ? 'CERTIFICATE ACCEPTED' : 'CERTIFICATE REJECTED');
     process.exitCode = result ? 0 : 1;
   }
