@@ -16,6 +16,14 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "arbitrary-quotient-pair-lift": {
+      "title": "任意の指数保持商生成対は指数保持する持ち上げを持つ",
+      "issue": 2,
+      "state": "refuted",
+      "evidence": "[C4 × S3 counterexample](research/failures/quotient-lift-s3.md)",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
