@@ -153,3 +153,30 @@ checks, 48 normalization checks, four relators and 14 bad fourth powers.
 Four malformed inputs reject (cocycle, coordinate square, normalization,
 and a mislabeled bad fiber). The source was executed in V8. The actual
 #149 coordinate export is **not** bundled or replayed in this revision.
+
+## Pinned real-data replay: PASS
+
+The independent exporter at [8536f966](https://github.com/porarrirr/lucchini-20-49/blob/8536f966f0e87a37d33943912ac4605fdaedada4/research/certificates/crown-g0-v1/README.md) now publishes the actual concrete data.
+Read the little-endian CROWN38 input directly with
+`node Lucchini/Research/g0_wreath_certificate_replay.js /tmp/g0.bin`
+after xz decompression. The binary decoder checks the size, all 60 matrix
+labels, the marking, and coordinate widths before replaying. The
+compressed SHA-256 is
+`0de63a0c0d369642f144ea181dc028410fd2bee8329ed4785f074ba05faae97a`;
+uncompressed (5,039,128 bytes):
+`bf0d42023eb791ec06a9905912354aeaeeca29de73c1956250546013bf48ce7e`.
+
+Executed under Node v24.22.3, twice; the byte-identical source replay
+at checker commit `b9285f9af4fad8a7c73d6372d3742aff46efc023` took
+5.120 seconds:
+```json
+{"qOrder":15360,"centralBits":35,"cocTriples":512,"phiSquares":46080,"phiCommutators":46080,"normalization":1751040,"relators":48,"badPowers":1008,"orderEight":true}
+```
+The binary-framing model and seven negative controls also passed.
+On the export checkout, `python3 Lucchini/Research/crown_two_gen_obstruction.py`
+passed all 38 generating-pair orbits (2.197 seconds). This reproduces
+the concrete exponent-120 refutation by finite computation and the
+above mathematical interface; it is not a Lean verdict on the data
+or on the final target. The remaining priority is to turn these
+concrete checked predicates into Lean facts, instantiate the abstract
+refutation in #149, and replay the final statement from a clean checkout.
