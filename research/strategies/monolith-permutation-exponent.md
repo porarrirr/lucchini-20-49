@@ -32,6 +32,16 @@ max_C |C| · M_p(beta_C).
 ```
 The cycle-return formula gives the upper bound. Starting from any p-lift of q, one independently prescribes a return attaining M_p(beta_C) on each cycle by changing one inner coordinate. All block orders of the resulting element are powers of p, so their least common multiple is the displayed maximum. This reduces a candidate K≥N to comparing the same statistic on p-elements of K/N and G/N. As a first pruning condition, any q outside K/N with a maximal value must have a cycle of length at least e_p(G)/[e_p(S)e_p(O)], since the order of any p-return divides the product e_p(S)e_p(O). The lower bound follows by multiplying the order of an outer p-return by the order of its first power landing in S. This is a paper reduction; no classification of the achievable return classes is asserted.
 
+## Even outer actions: a rank trade-off
+Keep the monolith hypotheses, but do not require p∤|O|. Write π:G→Q=W⋊H, assume N≤ker(π), H has no nontrivial solvable normal subgroup, and the actual factor-stabilizer outer image O is solvable. The latter follows from the Schreier theorem for nonabelian finite simple S (or can be checked directly for a chosen S). Let C=ker(ρ), B=π(C), d=dim_Fp W, b=dim_Fp B, and r=max d(P) over p-subgroups P of O, where d(P) means minimal number of generators. Then
+```
+B ≤ W,   b ≤ m r,   d − b ≤ min(floor(m/p), v_p(m!) − v_p(|H|)).
+```
+
+Indeed, C/N embeds into O^m, hence is solvable, and B is a solvable normal subgroup of Q whose projection to H is trivial. A Sylow p-subgroup of C/N maps onto B. For any p-subgroup of O^m, successively project to a coordinate and apply the generator bound for an extension (lift generators of the image and add generators of the kernel). This gives the bound mr. The permutation image ρ(G) surjects onto Q/B, not necessarily onto Q. The Sylow p-subgroup of the inverse image of W/B maps onto W/B, so the permutation generator bound above proves the floor(m/p) bound. Finally, |Q/B| divides |ρ(G)| and hence m!, which yields the factorial bound.
+
+For Q=(F4²)^2⋊SL2(4), d=8 and B is a submodule of two copies of the irreducible 4-dimensional F2 module. Thus d−b is 0, 4 or 8. If Sylow 2-subgroups of O are nontrivial cyclic, r=1; m≤7 would force d−b=0 by the permutation bound, but then b=8>m. Hence m≥8 in this even-outer-action subclass. If r=0, this recovers m≥16. If r≥2, the argument only rules out smaller values satisfying the displayed constraints; it does not prove the general conjecture.
+
 ## Checks and limits
 The companion Node.js script enumerates all 7,200 elements of A5 wr C2 and all 120 elements of S5. It checks the return formula in the inner-return setting, and confirms that arbitrary outer p-returns cannot be treated as inner: e_2(A5)=2 but the odd S5 coset contains elements of order 4. These are sanity checks, not a proof of the general lemma. Bounding the outer-coset maxima in the remaining cases and excluding large permutation images remain open here. No change to Target, Result, graph, or active route.
 
