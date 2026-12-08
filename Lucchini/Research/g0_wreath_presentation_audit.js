@@ -1,5 +1,6 @@
 // Clean-room audit of the quotient marking and 48 relators in #149.
 "use strict";
+function buildQ() {
 const ok=(x,m)=>{if(!x)throw Error(m);};
 const M=[[0,0,0,0],[0,1,2,3],[0,2,3,1],[0,3,1,2]];
 const H=[[1,0,0,1]], id=H[0].join("");
@@ -46,16 +47,22 @@ for(const g of [1,2])for(const wi of bw){
 }
 ok(rel.length===48&&rel.every(w=>!word(w)),"presentation relators");
 const good=x=>x<256&&(M[x&3][x>>6]^M[x>>2&3][x>>4&3])!==0;
-const counts={},badClasses={},badElements={};const seen=new Set();
+const counts={},badClasses={},badElements={},bad=[];const seen=new Set();
 for(let x=0;x<15360;x++){
   const o=ord(x);counts[o]=(counts[o]||0)+1;
   if((o!==2&&o!==4)||good(x)||seen.has(x))continue;
   const orbit=close(x,gens,(y,g)=>mul(mul(g,y),inv(g)));
   ok(orbit.every(y=>ord(y)===o&&!good(y)&&!seen.has(y)),"bad orbit overlap");
   for(const y of orbit)seen.add(y);
+  bad.push(x);
   badClasses[o]=(badClasses[o]||0)+1;badElements[o]=(badElements[o]||0)+orbit.length;
 }
 ok(badClasses[2]===6&&badClasses[4]===15,"bad class counts");
 ok(badElements[2]+badElements[4]+1===3916,"bad element count including identity");
 ok(Object.keys(counts).join(",")==="1,2,3,4,5"&&counts[2]-badElements[2]===180,"order profile");
-console.log(JSON.stringify({gens,basis:bw.map(word),relators:rel.length,counts,badClasses,badElements}));
+return {n:15360, gens, mul, inv, rel, bad, summary:{gens,basis:bw.map(word),relators:rel.length,counts,badClasses,badElements}};
+}
+if (typeof module !== "undefined") {
+  module.exports = {buildQ};
+  if (require.main === module) console.log(JSON.stringify(buildQ().summary));
+}
