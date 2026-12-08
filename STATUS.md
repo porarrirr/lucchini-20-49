@@ -19,6 +19,11 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| Cayley 辺の閉路が商写像の核を生成する (`cayley-kernel-edge-generation`) | 形式検証済み | `Lucchini.ker_eq_closure_cayleyKernelEdges` | — |
+| 指数保存部分群が2生成不能の商へ全射するなら反例 (`crown-exponent-projection-refutation`) | 形式検証済み | `Lucchini.notKourovka_of_exponent_surjectivity` | — |
+| ラベル付き wreath 構成で核の冪を座標ごとに制御する (`labelled-wreath-kernel-exponent`) | 形式検証済み | `Lucchini.labelledWreath_pow_eq_one_of_right_one` | — |
+| 二元双線形余サイクル群の指数は4を割る (`binary-cocycle-exponent-four`) | 形式検証済み | `Lucchini.bilinearCentral_pow_four` | — |
+| 選択的冠商の証明書から固定予想の否定を導く条件付き定理 (`selective-crown-refutation-interface`) | 形式検証済み | `Lucchini.notKourovka_of_checked_selective_crown` | `crown-exponent-projection-refutation` (参照確認済み) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 

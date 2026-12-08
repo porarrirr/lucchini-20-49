@@ -16,6 +16,50 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "cayley-kernel-edge-generation": {
+      "title": "Cayley 辺の閉路が商写像の核を生成する",
+      "state": "formal",
+      "declaration": "Lucchini.ker_eq_closure_cayleyKernelEdges",
+      "module": "Lucchini.Research.CayleyKernelGenerators",
+      "depends_on": [],
+      "linked": []
+    },
+    "crown-exponent-projection-refutation": {
+      "title": "指数保存部分群が2生成不能の商へ全射するなら反例",
+      "state": "formal",
+      "declaration": "Lucchini.notKourovka_of_exponent_surjectivity",
+      "module": "Lucchini.Research.CayleyKernelGenerators",
+      "depends_on": [],
+      "linked": []
+    },
+    "labelled-wreath-kernel-exponent": {
+      "title": "ラベル付き wreath 構成で核の冪を座標ごとに制御する",
+      "state": "formal",
+      "declaration": "Lucchini.labelledWreath_pow_eq_one_of_right_one",
+      "module": "Lucchini.Research.LabelledWreath",
+      "depends_on": [],
+      "linked": []
+    },
+    "binary-cocycle-exponent-four": {
+      "title": "二元双線形余サイクル群の指数は4を割る",
+      "state": "formal",
+      "declaration": "Lucchini.bilinearCentral_pow_four",
+      "module": "Lucchini.Research.BilinearCentralGroup",
+      "depends_on": [],
+      "linked": []
+    },
+    "selective-crown-refutation-interface": {
+      "title": "選択的冠商の証明書から固定予想の否定を導く条件付き定理",
+      "state": "formal",
+      "declaration": "Lucchini.notKourovka_of_checked_selective_crown",
+      "module": "Lucchini.Research.CayleyKernelGenerators",
+      "depends_on": [
+        "crown-exponent-projection-refutation"
+      ],
+      "linked": [
+        "crown-exponent-projection-refutation"
+      ]
     }
   }
 }
