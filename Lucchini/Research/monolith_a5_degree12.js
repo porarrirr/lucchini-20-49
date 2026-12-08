@@ -71,3 +71,38 @@ const results=mods.map(a=>[a.filter(Boolean).length,homDim(a)]);
 const histogram={};for(const [d,h] of results){const k=d+":"+h;histogram[k]=(histogram[k]||0)+1;}
 console.log(JSON.stringify({group:group.length,degree:d,cyclic:cyc.size,submodules:mods.length,histogram},null,2));
 ok(results.every(([d,h])=>h<4),"two natural quotients not excluded");
+
+// An order-four coordinate lift: pairs are fibers over G/N_G(H).
+const norm=group.filter(g=>H.some(h=>key(prod(g,z))===key(prod(h,g))));
+ok(norm.length===10,"normalizer");
+const blocks=[], blockId=new Map();
+for(const r of reps)if(!blockId.has(coset.get(key(r)))){
+  const points=[...new Set(norm.map(h=>coset.get(key(prod(r,h)))))];
+  ok(points.length===2,"not pairs");
+  for(const i of points)blockId.set(i,blocks.length);
+  blocks.push(points);
+}
+ok(blocks.length===6&&blockId.size===12,"wrong partition");
+for(const p of perm)for(const [i,j] of blocks)
+  ok(blockId.get(p[i])===blockId.get(p[j]),"not equivariant");
+const weights=blocks.map(([i,j])=>(1<<i)^(1<<j));
+const L=empty();
+for(const w of weights.slice(1))add(L,w^weights[0]);
+ok(L.filter(Boolean).length===5&&homDim(L)===2,"wrong pair augmentation");
+const plus=new Set(),minus=new Set();
+for(let a=0;a<4**6;a++){
+  let parity=0,vp=0,vn=0;
+  for(let k=0;k<6;k++){
+    const c=a>>(2*k)&3,[i,j]=blocks[k];
+    parity^=c&1;
+    vp|=(c<<(2*i))|(c<<(2*j));
+    vn|=(c<<(2*i))|((-c&3)<<(2*j));
+  }
+  if(!parity){plus.add(vp);minus.add(vn);}
+}
+const inter=[...plus].filter(v=>minus.has(v));
+ok(plus.size===2048&&minus.size===2048&&inter.length===64,"wrong group sizes");
+ok(inter.every(v=>(v&0x555555)===0),"intersection doesn't vanish mod two");
+console.log(JSON.stringify({normalizer:norm.length,blocks:blocks.length,
+  pairAugmentationHom:homDim(L),plus:plus.size,minus:minus.size,intersection:inter.length,
+  sumSize:plus.size*minus.size/inter.length}));
