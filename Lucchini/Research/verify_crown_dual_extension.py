@@ -178,7 +178,7 @@ def form_orbit(f, matrices):
           f" commutator projection rank: {len(comm)}",flush=True)
 
 
-def full_signature_orbit(g, f, chord, generators, chosen, outpath=None):
+def full_signature_orbit(g, f, chord, generators, chosen, outpath=None, combine=None):
     """Span of the full normalized conjugates (forms plus scalar offsets)."""
     d,n=f.d,f.n
     alg=Algebra(f)
@@ -222,6 +222,29 @@ def full_signature_orbit(g, f, chord, generators, chosen, outpath=None):
                     offset^=columns[j]&columns[i]
                 pairs|=(uv^vu)<<(i*(i-1)//2+j)
         return offset|(squares<<n)|(pairs<<(n+d))
+    if combine is not None:
+        # A sum of normalized signatures is again realized by a scalar
+        # dual on the same parity space (with its own quadratic form).
+        signature_sum = 0
+        for h in combine:
+            signature_sum ^= signature(h)
+
+        def write_mask(stream, v):
+            limbs = (d+63)//64
+            stream.write("".join(f" {(v >> (64*k)) & ((1 << 64)-1):x}"
+                                 for k in range(limbs)) + "\n")
+
+        with open(outpath, "w") as stream:
+            print("crown-central-dual-v1", d, n, file=stream)
+            write_mask(stream, (signature_sum >> n) & ((1 << d)-1))
+            for i in range(d):
+                row = signature_sum >> (n+d+i*(i-1)//2)
+                write_mask(stream, row & ((1 << i)-1))
+            for i, (v, *_) in enumerate(f.image):
+                print((signature_sum >> i) & 1, end="", file=stream)
+                write_mask(stream, v)
+        return
+
     basis={}
     queue=[]
     seen=set()
@@ -257,7 +280,11 @@ def main():
     p.add_argument("dual")
     p.add_argument("--form-orbit", action="store_true")
     p.add_argument("--signature-orbit", metavar="BASIS_FILE")
+    p.add_argument("--combine-normalized", nargs=2, metavar=("KEYS_FILE", "DUAL_OUT"),
+                   help="emit a new dual from the sum of normalized conjugate signatures")
     args=p.parse_args()
+    if args.combine_normalized and args.signature_orbit:
+        p.error("--combine-normalized and --signature-orbit are separate passes")
     f=Dual(args.dual)
     a=Algebra(f)
     g=Crown()
@@ -273,7 +300,7 @@ def main():
         if v.bit_count()==1:
             chosen.setdefault(v.bit_length()-1,(i,z))
     assert len(chosen)==f.d
-    orbit_mode=args.form_orbit or args.signature_orbit
+    orbit_mode=args.form_orbit or args.signature_orbit or args.combine_normalized
     acts=[]
     for j,start in enumerate(g.right[0]):
         basis=[]
@@ -302,6 +329,13 @@ def main():
             form_orbit(f,[[v for v,z in act.basis] for act in acts])
         if args.signature_orbit:
             full_signature_orbit(g,f,chord,generators,chosen,args.signature_orbit)
+        if args.combine_normalized:
+            keys_file, outpath = args.combine_normalized
+            with open(keys_file) as stream:
+                keys = [int(s) for s in stream.read().split()]
+            if not keys or any(h not in g.idx for h in keys):
+                p.error("invalid crown keys")
+            full_signature_orbit(g, f, chord, generators, chosen, outpath, keys)
         return 0
     print(f"DESCENT verified on {f.n*3} generator-action checks", flush=True)
     inverses={q:g_inv(g,q) for q in g.q}
