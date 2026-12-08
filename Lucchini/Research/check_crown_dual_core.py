@@ -5,6 +5,8 @@ An orbit-basis file must come from verify_crown_dual_extension.py
 arbitrary, unverified subset file.
 """
 import argparse
+import gzip
+import json
 import random
 
 from crown_word_lift import Crown, regenerate_words
@@ -81,6 +83,33 @@ def frame(g,f,chord,gen,path,sample,indices=None):
     return out
 
 
+def check_frame_file(g,f,chord,path):
+    """Check an exported unsigned/free-word frame without any search inputs."""
+    piv={}
+    frame=[]
+    opener=gzip.open if str(path).endswith(".gz") else open
+    with opener(path,"rt") as stream:
+        for line in stream:
+            w=tuple(json.loads(line))
+            assert all(isinstance(k,int) and k in (-3,-2,-1,1,2,3) for k in w)
+            g.forbidden_order(g.q[g.endpoint(0,w)])
+            row=0
+            for a in signed_chords(g,chord,0,w*4):
+                row^=1<<(abs(a)-1)
+            while row:
+                k=row.bit_length()-1
+                if k not in piv:
+                    piv[k]=row
+                    frame.append(w)
+                    break
+                row^=piv[k]
+            else:
+                raise ValueError("dependent exported parity frame row")
+    assert len(frame)==f.n-f.d
+    print(f"PORTABLE FRAME: {len(frame)} independent genuine forbidden powers",flush=True)
+    return frame
+
+
 def reps(g):
     inverse={q:g_inv(g,q) for q in g.q}
     seen=set()
@@ -150,6 +179,9 @@ def main():
     p.add_argument("orbit_basis")
     p.add_argument("--sample",type=int,default=30000)
     p.add_argument("--frame-indices")
+    p.add_argument("--frame-file", action="store_true",
+                   help="the second positional input is a direct parity frame")
+    p.add_argument("--dump-frame")
     args=p.parse_args()
     g=Crown()
     f=Dual(args.dual)
@@ -158,7 +190,12 @@ def main():
     if args.frame_indices:
         with open(args.frame_indices) as stream:
             indices={int(l) for l in stream}
-    spans=frame(g,f,chord,gen,args.selected_jsonl,args.sample,indices)
+    spans=(check_frame_file(g,f,chord,args.selected_jsonl) if args.frame_file else
+           frame(g,f,chord,gen,args.selected_jsonl,args.sample,indices))
+    if args.dump_frame:
+        with open(args.dump_frame,"w") as stream:
+            for w in spans:
+                stream.write(json.dumps(w,separators=(",",":"))+"\n")
     with open(args.orbit_basis) as stream:
         orbit=[int(l) for l in stream]
     assert orbit and orbit[0]==g.e and len(orbit)==len(set(orbit))
