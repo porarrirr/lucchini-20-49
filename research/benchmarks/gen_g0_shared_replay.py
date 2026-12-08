@@ -196,10 +196,14 @@ def assembly(h, q, marks, limit=48):
     print("  fin_cases a <;> decide +kernel")
     print("""theorem keyInv (a : Fin 3) : key (a,true) = CrownF4.crownKey (CrownF4.marks a)⁻¹ :=
   congrFun key_eq (a,true)
-theorem invSpec := signed_lift_spec CrownF4.marks table
-  (stripe_shape_all table masks shapes) routes routes_valid
-  (fun a => by simpa only [← keyInv a] using negRoute a)
-  (fun a j hj => by simpa only [← keyInv a] using inverses a j hj)""")
+theorem invSpec (l : Letter (Fin 3)) :
+    WreathLeftCoordinate.ofLeft (signed CrownF4.marks l) (fun q =>
+      G0PackedCoordinate.readPacket rankCocycle checkRank (labels table l (CrownF4.crownKey q))) =
+      signed (markedLift CrownF4.marks table) l :=
+  signed_lift_spec CrownF4.marks table
+    (stripe_shape_all table masks shapes) routes routes_valid
+    (fun a => by simpa only [← keyInv a] using negRoute a)
+    (fun a j hj => by simpa only [← keyInv a] using inverses a j hj) l""")
     for i in range(limit):
         print(f"theorem observed{i} (j : Nat) (hj : j ∈ complementCodes) : "
               f"(evalCached key table routes j w{i}).2 = imageStripe (shifts j) (centers j) a{i} u{i} := by")

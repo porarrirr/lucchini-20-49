@@ -60,6 +60,9 @@ relation shard (block 12) took 17.52 seconds on this runner; its
 normalization shard took 9.46 seconds. A full shared-data
 normalizer replay independently passed all 60 blocks (114 equations
 per block, 1,751,040 vertex equations) against that same table and
-basis. Generated sources and build
+basis. All 60 shared-data relation shards and the suffix-route audit
+also passed; the generated G0CheckedAll module compiled, including
+all 48 memberships for the actual signed lifts in the proposed base.
+Generated sources and build
 objects are reproducible from the immutable input and are not
 committed on this branch.
