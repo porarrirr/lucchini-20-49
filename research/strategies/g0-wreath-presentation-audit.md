@@ -124,3 +124,32 @@ Replay here: `node Lucchini/Research/g0_wreath_presentation_audit.js`
 (executed in V8, Node CLI replay not run). Lean 4.36 and repository
 verifier not run in this audit:
 `lake exe cache get && python3 -m unittest discover -s tests && python3 scripts/verify.py`.
+
+## Independent coordinate replayer
+
+`node Lucchini/Research/g0_wreath_certificate_replay.js EXPORT.json`
+accepts three top-level fields:
+
+- `coc`: 8 rows of 8 integers, the central cocycle values in `[0,2^35)`.
+- `lifts`: 3 rows of 15,360 integers, the base values of the lifts above quotient labels 512, 768 and 65 in that order.
+- `phi`: 38 rows of 15,360 integers, the base values of the ordered kernel basis. These and lift values are in `[0,2^38)`, with the three low bits used for the quotient by the distinguished central subgroup.
+
+The replayer does not trust the reported automorphism action or use a seeded
+linear system. It checks the cocycle, the square and commutator relations
+of the coordinate maps, and the normalization identities using conjugation
+computed directly in the wreath product. It evaluates all 48 marked
+relators using true coordinatewise inversion, and checks each of the 21
+bad-class fibers by a new breadth-first representative word. It evaluates
+all 48 constant/single/pair fourth powers per representative directly,
+including each of the 35 central basis elements, and checks the order-eight
+witness. This proves the concrete group conditions if it accepts the
+actual exported data; it is not a Lean kernel replay.
+
+`node Lucchini/Research/g0_wreath_certificate_replay.js --self-test`
+uses a nonabelian class-two model with kernel (D_8\times C_2), four
+quotient elements, a bad fiber and an order-eight witness. The positive
+control checks all 512 cocycle triples, 24 coordinate square/commutator
+checks, 48 normalization checks, four relators and 14 bad fourth powers.
+Four malformed inputs reject (cocycle, coordinate square, normalization,
+and a mislabeled bad fiber). The source was executed in V8. The actual
+#149 coordinate export is **not** bundled or replayed in this revision.
