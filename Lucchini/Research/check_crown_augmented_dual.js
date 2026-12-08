@@ -241,14 +241,14 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
     say("SIGNATURE ORBIT COMPLETE: "+piv.size+" full and quadratic rank; "+visited.size+" checked conjugations");
     return orbit;
   }
-  function fibers(orbit){
+  function fibers(orbit,from=0,to=reps.length){
     let constants=0,norms=0,pairs=0;
     const polar=new Uint32Array(d*W);
     // Symmetric polarization of c: the diagonal cancels.
     for(let i=0;i<d;i++)for(let j=0;j<i;j++)if((cross[i][j>>>5]>>>(j&31))&1){
       polar[i*W+(j>>>5)]^=1<<(j&31);polar[j*W+(i>>>5)]^=1<<(i&31)}
     function polarMask(v,out,oi){for(let i=0;i<d;i++)if(dot(v,0,polar,i*W))out[oi+(i>>>5)]^=1<<(i&31)}
-    for(const a of reps){const t=paths[idx[a]],powers=[e,a,mul(a,a),mul(mul(a,a),a)];
+    for(const a of reps.slice(from,to)){const t=paths[idx[a]],powers=[e,a,mul(a,a),mul(mul(a,a),a)];
       for(const h of orbit){
         const constval=evFree(h,t,4);check(zero(constval,0),"forbidden constant");constants++;
         const suff=new Uint32Array(d*3*W),masks=new Uint32Array(d*3*W);
@@ -267,10 +267,10 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
       }
       say("FIBER "+a+": "+constants+" constants, "+norms+" singles, "+pairs+" ordered mixed checks");
     }
-    say("COMPLETE SURVIVES: "+constants+" constants, "+norms+" singles, "+pairs+" mixed checks");
+    say((from===0&&to===reps.length?"ALL FIBERS PASS: ":"FIBER BLOCK PASS ["+from+","+to+"): ")+constants+" constants, "+norms+" singles, "+pairs+" mixed checks");
     return {constants,norms,pairs};
   }
-  if(mode==="fibers"){check(Array.isArray(suppliedOrbit)&&suppliedOrbit[0]===e,"missing orbit");return fibers(suppliedOrbit)}
+  if(mode==="fibers"){const [orbit,from,to]=suppliedOrbit;check(Array.isArray(orbit)&&orbit[0]===e&&Number.isInteger(from)&&Number.isInteger(to)&&0<=from&&from<to&&to<=reps.length,"bad orbit or range");return fibers(orbit,from,to)}
   if(mode==="rank"){frameData();return {rank:n-d};}
   if(mode==="signature"){return signatureOrbit();}
   if(mode==="signature-all"){const orbit=signatureOrbit();return {orbit,...fibers(orbit)};}
