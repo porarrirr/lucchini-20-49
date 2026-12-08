@@ -200,6 +200,47 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
     return orbit;
   }
 
+  // Alternative exact frame-free criterion. Compute the scalar restriction
+  // of each conjugated map to D x Gamma(U), with normalized offsets.
+  // A row on the whole space is determined by its quadratic form and the
+  // values on generator i after removing its canonical retained word.
+  const toBig=a=>BigInt("0x"+Array.from(a).reverse().map(x=>x.toString(16).padStart(8,"0")).join(""));
+  function signatureOrbit(){
+    const m=d*(d+1)/2,cols=Array.from({length:d},()=>new Uint32Array(Math.ceil(n/32)));
+    for(let i=0;i<n;i++)for(let j=0;j<W;j++){
+      let a=image[i*S+j];while(a){const b=31-Math.clz32(a&-a);cols[j*32+b][i>>>5]|=1<<(i&31);a=(a&(a-1))>>>0}
+    }
+    const col=cols.map(toBig),piv=new Map(),fpiv=new Map(),orbit=[],visited=new Set();
+    function ins(p,x){while(x){let k=x.toString(16).length-1;
+      // Highest set bit within the leading hex digit.
+      const l=x.toString(16);k=4*k+31-Math.clz32(parseInt(l[0],16));
+      if(p.has(k))x^=p.get(k);else{p.set(k,x);return true}}
+      return false}
+    function signature(h){
+      const raw=rawImages(h),off=new Uint32Array(Math.ceil(n/32));
+      for(let i=0;i<n;i++)if(raw[i*S+Z])off[i>>>5]|=1<<(i&31);
+      let z=toBig(off);
+      for(let i=0;i<d;i++){const a=chosen[i]*S;
+        if(raw[a+Z])z^=col[i];
+        for(let j=0;j<i;j++){const b=chosen[j]*S;
+          if(dot(raw,b,raw,a+W))z^=col[j]&col[i];}
+      }
+      const f=toBig(form(raw));
+      return [f|(z<<BigInt(m)),f];
+    }
+    function add(h){if(visited.has(h))return;visited.add(h);
+      const [s,f]=signature(h),b=ins(piv,s),c=ins(fpiv,f);
+      if(b)orbit.push(h);
+      check(!c||b,"quadratic projection cannot gain rank without full signature");
+    }
+    add(e);for(let i=0;i<orbit.length;i++){
+      for(const g of gens)add(mul(orbit[i],g));
+      if((i+1)%10===0)say("SIGNATURE ORBIT "+(i+1)+" expanded; rank "+piv.size+" / "+fpiv.size);
+    }
+    check(piv.size===fpiv.size,"core parity kernel contains extra directions");
+    say("SIGNATURE ORBIT COMPLETE: "+piv.size+" full and quadratic rank; "+visited.size+" checked conjugations");
+    return orbit;
+  }
   function fibers(orbit){
     let constants=0,norms=0,pairs=0;
     const polar=new Uint32Array(d*W);
@@ -231,6 +272,8 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
   }
   if(mode==="fibers"){check(Array.isArray(suppliedOrbit)&&suppliedOrbit[0]===e,"missing orbit");return fibers(suppliedOrbit)}
   if(mode==="rank"){frameData();return {rank:n-d};}
+  if(mode==="signature"){return signatureOrbit();}
+  if(mode==="signature-all"){const orbit=signatureOrbit();return {orbit,...fibers(orbit)};}
   const rows=frameData(mode!=="orbit-unchecked-rank"),orbit=orbitCheck(rows);
   if(mode==="orbit"||mode==="orbit-unchecked-rank")return orbit;
   return {orbit,...fibers(orbit)};
