@@ -80,6 +80,13 @@ function audit(dualText,frameText,mode="full",providedOrbit=null) {
  if(mode==="orbit")return stats;
  // Exact rank of the original parity frame, using a word-oriented uint32 echelon basis.
  const fw=frameText.trim().split(/\n/).map(JSON.parse),piv=Array(n).fill(null);let rank=0;
+ if(mode==="rank-sparse"){
+  const piv=Array(n).fill(null);let steps=0,weight=0;
+  for(let w of fw){check(Array.isArray(w)&&w.every(a=>Number.isInteger(a)&&a!==0&&Math.abs(a)<=3)&&bad(qs[end(w)]),"frame provenance");
+   let row=new Uint32Array(nw),s=0,high=0;for(let k=0;k<4;k++)for(let a of w){let j=Math.abs(a)-1,u;if(a>0){u=3*s+j;s=right[u];}else{s=left[3*s+j];u=3*s+j;}let i=chord[u];if(i>=0){row[i>>>5]^=1<<(i&31);high=Math.max(high,i>>>5);}}check(s===0,"frame cycle");
+   let inserted=false;for(let k=high;k>=0&&!inserted;k--)while(row[k]){let i=32*k+31-Math.clz32(row[k]),p=piv[i];if(!p){let a=[];for(let j=0;j<=k;j++)if(row[j])a.push(j,row[j]);piv[i]=Uint32Array.from(a);weight+=a.length/2;rank++;inserted=true;break;}steps++;for(let j=0;j<p.length;j+=2)row[p[j]]^=p[j+1];}check(inserted,"dependent frame");
+  }check(rank===n-d&&fw.length===rank,"frame rank");Object.assign(stats,{frameRank:rank,steps,weight,elapsedMs:Date.now()-startTime});return stats;
+ }
  if(mode==="rank-big"){
   const pow=Array.from({length:n},(_,i)=>1n<<BigInt(n-1-i)),piv=new Map();
   for(let w of fw){check(Array.isArray(w)&&w.every(a=>Number.isInteger(a)&&a!==0&&Math.abs(a)<=3)&&bad(qs[end(w)]),"frame provenance");
