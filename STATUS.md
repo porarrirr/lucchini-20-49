@@ -19,6 +19,9 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| 商で素数冪位数が保たれる条件 (`prime-power-order-quotient`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.orderOf_map_eq_prime_pow_succ_iff` | — |
+| 核の交わりが自明な二つの像の一方が素数冪位数を保つ (`prime-power-order-disjoint-kernels`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 形式検証済み | `Lucchini.orderOf_map_eq_prime_pow_succ_of_disjoint_kernels` | `prime-power-order-quotient` (参照確認済み) |
+| 最大の素数冪位数を保つモノリシック商への帰着 (`monolithic-p-core`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 数学的証明候補 | research/strategies/monolithic-p-core.md | `prime-power-order-disjoint-kernels` (予定) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 

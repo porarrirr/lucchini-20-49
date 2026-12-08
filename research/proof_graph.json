@@ -16,6 +16,38 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "prime-power-order-quotient": {
+      "title": "商で素数冪位数が保たれる条件",
+      "issue": 3,
+      "state": "formal",
+      "declaration": "Lucchini.orderOf_map_eq_prime_pow_succ_iff",
+      "module": "Lucchini.Research.PrimePowerQuotient",
+      "depends_on": [],
+      "linked": []
+    },
+    "prime-power-order-disjoint-kernels": {
+      "title": "核の交わりが自明な二つの像の一方が素数冪位数を保つ",
+      "issue": 3,
+      "state": "formal",
+      "declaration": "Lucchini.orderOf_map_eq_prime_pow_succ_of_disjoint_kernels",
+      "module": "Lucchini.Research.PrimePowerQuotient",
+      "depends_on": [
+        "prime-power-order-quotient"
+      ],
+      "linked": [
+        "prime-power-order-quotient"
+      ]
+    },
+    "monolithic-p-core": {
+      "title": "最大の素数冪位数を保つモノリシック商への帰着",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "research/strategies/monolithic-p-core.md",
+      "depends_on": [
+        "prime-power-order-disjoint-kernels"
+      ],
+      "linked": []
     }
   }
 }
