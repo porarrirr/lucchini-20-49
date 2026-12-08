@@ -16,6 +16,24 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "class-two-pair-test": {
+      "title": "乗法的な差を持つ写像の生成元・生成元対による判定",
+      "state": "formal",
+      "declaration": "Lucchini.pair_test_list",
+      "module": "Lucchini.Research.PairPowerTest",
+      "depends_on": [],
+      "linked": []
+    },
+    "class-two-kernel-universal-test": {
+      "title": "冪零類2・指数4の核を持つ拡大の有限普遍商と判定法",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "research/strategies/class-two-kernel-pair-test.md",
+      "depends_on": [
+        "class-two-pair-test"
+      ],
+      "linked": []
     }
   }
 }

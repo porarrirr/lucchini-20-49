@@ -19,6 +19,8 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| 乗法的な差を持つ写像の生成元・生成元対による判定 (`class-two-pair-test`) | 形式検証済み | `Lucchini.pair_test_list` | — |
+| 冪零類2・指数4の核を持つ拡大の有限普遍商と判定法 (`class-two-kernel-universal-test`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 数学的証明候補 | research/strategies/class-two-kernel-pair-test.md | `class-two-pair-test` (予定) |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
