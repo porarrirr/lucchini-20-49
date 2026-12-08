@@ -1,0 +1,15 @@
+import Lucchini.Research.G0ChecksPlan
+
+namespace Lucchini.G0Replay
+
+open G0ChecksPlan G0CertificateEval
+
+set_option maxRecDepth 20000
+set_option maxHeartbeats 0
+
+theorem normal84 : normalBlock 84 = true := by decide +kernel
+theorem relation84 : relationBlock 84 = true := by decide +kernel
+theorem fourth84 : fourthBlock 84 = true := by decide +kernel
+theorem norm84 : normBlock 84 = true := by decide +kernel
+
+end Lucchini.G0Replay

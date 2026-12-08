@@ -1,13 +1,25 @@
 {
-  "phase": "exploration",
-  "active_route": null,
+  "phase": "completion",
+  "active_route": "refutation",
   "nodes": {
     "target": {
       "title": "任意の有限群に同じ指数を持つ2生成部分群が存在するか",
       "issue": 1,
       "state": "open",
-      "depends_on": [],
-      "linked": []
+      "depends_on": [
+        "g0-verified-block-criterion",
+        "g0-checked-normal",
+        "g0-checked-relation",
+        "g0-checked-fourth",
+        "g0-checked-norm"
+      ],
+      "linked": [
+        "g0-verified-block-criterion",
+        "g0-checked-normal",
+        "g0-checked-relation",
+        "g0-checked-fourth",
+        "g0-checked-norm"
+      ]
     },
     "subgroup-exponent-divides": {
       "title": "部分群の指数は全体の指数を割り切る",
@@ -415,6 +427,64 @@
       "state": "formal",
       "declaration": "Lucchini.G0WideLane.packed_normalizer_lane",
       "module": "Lucchini.Research.G0WideLane",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-exact-concrete-kernel": {
+      "title": "実データの正規化と48関係から商写像の核を同定する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.ActualG0Data.ker_eq_range",
+      "module": "Lucchini.Research.G0Endpoint",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-verified-block-criterion": {
+      "title": "全座標の証明書から具体的な有限群の反例を構成する",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0ChecksPlan.refute_of_blocks",
+      "module": "Lucchini.Research.G0ChecksPlan",
+      "depends_on": [
+        "g0-exact-concrete-kernel"
+      ],
+      "linked": [
+        "g0-exact-concrete-kernel"
+      ]
+    },
+    "g0-checked-normal": {
+      "title": "3個の持ち上げによる核の正規化",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0Replay.normal_all",
+      "module": "Lucchini.Research.G0Replay.All",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-checked-relation": {
+      "title": "商の48関係の核への所属",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0Replay.relation_all",
+      "module": "Lucchini.Research.G0Replay.All",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-checked-fourth": {
+      "title": "21個の禁止共役類の全パリティ代表の4乗",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0Replay.fourth_all",
+      "module": "Lucchini.Research.G0Replay.All",
+      "depends_on": [],
+      "linked": []
+    },
+    "g0-checked-norm": {
+      "title": "21個の禁止共役類における中心基底の4乗ノルム",
+      "issue": 5,
+      "state": "formal",
+      "declaration": "Lucchini.G0Replay.norm_all",
+      "module": "Lucchini.Research.G0Replay.All",
       "depends_on": [],
       "linked": []
     }
