@@ -92,8 +92,8 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
   }
   log("parity equivariance PASS "+(3*n));
   if(phase==="pre")return {checks:3*n, bad:nb, target:1};
-  const frame=frameText.trim().split(/\r?\n/).map(l=>JSON.parse(l));
-  need(frame.length===n-d,"frame length");
+  const frame=phase==="orbit"?[]:frameText.trim().split(/\r?\n/).map(l=>JSON.parse(l));
+  if(phase!=="orbit")need(frame.length===n-d,"frame length");
   const frame4=frame.map(w=>{need(Array.isArray(w)&&w.every(x=>Number.isInteger(x)&&x!==0&&Math.abs(x)<=3),"word alphabet");need(bad(q[endpoint(0,w)]),"genuine forbidden word");return pow(w,4)});
   // Rank of original parities by an independent packed uint32 Gaussian elimination.
   if(phase==="all"||phase==="rank"){
@@ -169,4 +169,26 @@ if(typeof require!=="undefined"&&typeof module!=="undefined"&&require.main===mod
  if(p.length!==2)throw Error("usage: node agent01_exp120_replay.js sample.dual.gz frame.jsonl.gz");
  const read=x=>z.gunzipSync(fs.readFileSync(x)).toString("utf8");
  console.log(JSON.stringify(verify(read(p[0]),read(p[1]))));
+}
+
+// Portable base64/gzip input adapter for runtimes without Node zlib; CRC32 checked.
+function unzip(s){
+ const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",lut=new Int16Array(128).fill(-1);for(let i=0;i<64;i++)lut[alphabet.charCodeAt(i)]=i;
+ let a=new Uint8Array(Math.ceil(s.length*3/4)),k=0,b=0,t=0;for(let i=0;i<s.length;i++){let x=lut[s.charCodeAt(i)];if(x>=0){b=b<<6|x;t+=6;if(t>=8){t-=8;a[k++]=b>>t&255}}}a=a.subarray(0,k);
+ if(a[0]!==31||a[1]!==139||a[2]!==8||a[3]!==0)throw Error("gzip header");
+ const le=i=>(a[i]|a[i+1]<<8|a[i+2]<<16|a[i+3]<<24)>>>0, out=new Uint8Array(le(k-4));
+ let p=10,buf=0,nb=0,pos=0;
+ function get(n){while(nb<n){buf|=a[p++]<<nb;nb+=8}let v=buf&((1<<n)-1);buf>>>=n;nb-=n;return v}
+ function tree(ls){let m=Math.max(...ls),ct=new Int32Array(m+1),next=new Int32Array(m+1),tab=new Int32Array(1<<m);for(let l of ls)if(l)ct[l]++;let c=0;for(let l=1;l<=m;l++){c=(c+ct[l-1])<<1;next[l]=c}for(let j=0;j<ls.length;j++){let l=ls[j];if(!l)continue;let x=next[l]++,r=0;for(let i=0;i<l;i++){r=r<<1|(x&1);x>>>=1}for(let i=r;i<tab.length;i+=1<<l)tab[i]=(j<<4)|l}return [m,tab]}
+ function dec(tr){let [m,tab]=tr;while(nb<m){buf|=a[p++]<<nb;nb+=8}let v=tab[buf&((1<<m)-1)],l=v&15;if(!l)throw Error("bad huffman");buf>>>=l;nb-=l;return v>>>4}
+ const lb=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],lext=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],db=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],de=Array.from({length:30},(_,i)=>i<4?0:(i>>1)-1);
+ let final;do{final=get(1);let typ=get(2),lt,dt;if(typ===0){get(nb%8);let len=get(16),neg=get(16);if((len^neg)!==65535)throw Error("stored len");for(let i=0;i<len;i++)out[pos++]=get(8);continue}
+ if(typ===1){lt=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));dt=tree(Array(32).fill(5))}
+ else if(typ===2){let hl=get(5)+257,hd=get(5)+1,hc=get(4)+4,ls=Array(19).fill(0),ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];for(let i=0;i<hc;i++)ls[ord[i]]=get(3);let tr=tree(ls),lens=[];while(lens.length<hl+hd){let v=dec(tr);if(v<16)lens.push(v);else{let n=v===16?get(2)+3:v===17?get(3)+3:get(7)+11,x=v===16?lens[lens.length-1]:0;while(n--)lens.push(x)}}lt=tree(lens.slice(0,hl));dt=tree(lens.slice(hl))}
+ else throw Error("block");
+ for(;;){let v=dec(lt);if(v<256){out[pos++]=v;continue}if(v===256)break;let i=v-257,len=lb[i]+get(lext[i]),j=dec(dt),dist=db[j]+get(de[j]);if(dist>pos||pos+len>out.length)throw Error("lz bounds");while(len--){out[pos]=out[pos-dist];pos++}}
+ }while(!final);
+ if(pos!==out.length)throw Error("gzip size "+pos+" "+out.length);
+ let crc=0xffffffff;for(let v of out){crc^=v;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}if(((crc^0xffffffff)>>>0)!==le(k-8))throw Error("CRC");
+ let txt="";for(let i=0;i<out.length;i+=16384)txt+=String.fromCharCode(...out.subarray(i,i+16384));return txt
 }
