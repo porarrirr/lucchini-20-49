@@ -95,22 +95,8 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
   const frame=(phase==="orbit"||phase==="pair-part")?[]:frameText.trim().split(/\r?\n/).map(l=>JSON.parse(l));
   if(phase!=="orbit"&&phase!=="pair-part")need(frame.length===n-d,"frame length");
   const frame4=frame.map(w=>{need(Array.isArray(w)&&w.every(x=>Number.isInteger(x)&&x!==0&&Math.abs(x)<=3),"word alphabet");need(bad(q[endpoint(0,w)]),"genuine forbidden word");return pow(w,4)});
-  // Rank of original parities by an independent packed uint32 Gaussian elimination.
-  if(phase==="all"||phase==="rank"){
-    const piv=new Array(n), size=Math.ceil(n/32);let rank=0,steps=0;
-    for(let w of frame4){
-      let row=new Uint32Array(size), pos=0;
-      for(let a of w){let j=Math.abs(a)-1,k;if(a>0){k=3*pos+j;pos=right[k]}else{pos=left[3*pos+j];k=3*pos+j}let i=chord[k];if(i>=0)set(row,i)}
-      need(pos===0,"frame closed");
-      let added=false;
-      for(let k=size-1;k>=0&&!added;k--)while(row[k]){let j=32*k+31-Math.clz32(row[k]), p=piv[j];if(!p){let data=row.slice(0,k+1), nz=[];for(let i=0;i<=k;i++)if(data[i])nz.push(i);piv[j]={data,nz:nz.length*3<k?Int32Array.from(nz):null};rank++;added=true;break}steps++;if(p.nz){for(let i of p.nz)row[i]^=p.data[i]}else{let i=0,a=p.data;for(;i+7<=k;i+=8){row[i]^=a[i];row[i+1]^=a[i+1];row[i+2]^=a[i+2];row[i+3]^=a[i+3];row[i+4]^=a[i+4];row[i+5]^=a[i+5];row[i+6]^=a[i+6];row[i+7]^=a[i+7]}for(;i<=k;i++)row[i]^=a[i]}} // stop outer scan after a new pivot
-      need(added,"dependent frame");if(rank%5000===0)log("rank "+rank+" elimination steps "+steps);
-    }
-    need(rank===n-d,"frame rank");log("frame rank PASS "+rank+" elimination steps "+steps);
-    if(phase==="rank")return {rank}
-  }
   // Exact packed arbitrary-precision XOR rank, no machine-word pivot scans inside XOR.
-  if(phase==="rank-bigint"){
+  if(phase==="all"||phase==="rank-bigint"){
     const piv=new Array(n),sh=Array.from({length:Math.ceil(n/32)},(_,i)=>BigInt(32*i));
     let rank=0,steps=0;
     for(let w of frame4){
@@ -129,34 +115,7 @@ function verify(dualText, frameText, log = console.log, phase = "all", orbitInpu
       need(added,"dependent frame");
       if(rank%5000===0)log("bigint rank "+rank+" XORs "+steps);
     }
-    log("bigint frame rank PASS "+rank+" XORs "+steps);return {rank,steps};
-  }
-  // Exact sparse incidence elimination with unit-column priority.
-  if(phase==="rank-sparse"){
-    const rows=[], cols=Array.from({length:n},()=>new Set());
-    for(let w of frame4){
-      let a=new Set(),pos=0;
-      for(let x of w){let j=Math.abs(x)-1,k;if(x>0){k=3*pos+j;pos=right[k]}else{pos=left[3*pos+j];k=3*pos+j}let i=chord[k];if(i>=0){if(a.has(i))a.delete(i);else a.add(i)}}
-      need(pos===0&&a.size>0,"frame closed/nonempty");
-      let i=rows.length;rows.push(a);for(let c of a)cols[c].add(i);
-    }
-    const heap=[],unit=[];let rank=0,xors=0;
-    function push(i){let v=rows[i].size*n+i,k=heap.length;heap.push(v);while(k){let p=(k-1)>>1;if(heap[p]<=v)break;heap[k]=heap[p];k=p}heap[k]=v}
-    function pop(){let v=heap[0],x=heap.pop();if(heap.length){let k=0;while(2*k+1<heap.length){let j=2*k+1;if(j+1<heap.length&&heap[j+1]<heap[j])j++;if(heap[j]>=x)break;heap[k]=heap[j];k=j}heap[k]=x}return v}
-    rows.forEach((_,i)=>push(i));cols.forEach((a,i)=>{if(a.size===1)unit.push(i)});
-    while(rank<rows.length){
-      let i=-1,c=-1;
-      while(unit.length){let j=unit.pop();if(cols[j].size===1){c=j;i=cols[j].values().next().value;break}}
-      if(i<0){while(heap.length){let v=pop(),j=v%n;if(rows[j]&&rows[j].size===Math.floor(v/n)){i=j;break}}need(i>=0&&rows[i].size>0,"dependent frame");
-        for(let j of rows[i])if(c<0||cols[j].size<cols[c].size)c=j;
-      }
-      let a=rows[i];need(a&&a.has(c),"pivot incidence");
-      const others=Array.from(cols[c]);rows[i]=null;
-      for(let j of a){cols[j].delete(i);if(cols[j].size===1)unit.push(j)}
-      for(let k of others)if(k!==i){let b=rows[k];need(b&&b.has(c),"row incidence");for(let j of a){if(b.has(j)){b.delete(j);cols[j].delete(k);if(cols[j].size===1)unit.push(j)}else{b.add(j);cols[j].add(k)}}need(b.size>0,"dependent frame");push(k);xors++}
-      need(cols[c].size===0,"pivot column cleared");rank++;if(rank%5000===0)log("sparse rank "+rank+" row XORs "+xors);
-    }
-    log("sparse frame rank PASS "+rank+" row XORs "+xors);return {rank,xors}
+    log("bigint frame rank PASS "+rank+" XORs "+steps);if(phase==="rank-bigint")return {rank,steps};
   }
   const bytesBig=a=>{let s="";for(let i=a.length-1;i>=0;i--)s+=a[i].toString(16).padStart(2,"0");return BigInt("0x"+(s||"0"))};
   const columns=colbytes.map(bytesBig);
