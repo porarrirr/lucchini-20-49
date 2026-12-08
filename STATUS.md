@@ -19,6 +19,7 @@
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
+| SL2(F4) 冠積の可換2群核を全指数で排除 (`sl2-4-global-abelian-kernel-exclusion`) [#3](https://github.com/porarrirr/lucchini-20-49/issues/3) | 数学的証明候補 | [誘導格子判定](research/strategies/sl2-4-global-induced-abelian-exclusion.md) | — |
 
 形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
 
