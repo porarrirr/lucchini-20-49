@@ -909,6 +909,37 @@ int main(int argc, char **argv) {
     }
 
     assert(ce_done == ce_keep.size());
+    if (argc > 2) {
+        // Reconstruct coordinates of the final quotient by composing the
+        // quotient at the first switch with the quotient by remaining rows.
+        assert(projected && !is_killed());
+        QuotientProjector final_proj;
+        final_proj.build(ce_small);
+        auto out_coord = [&](const Bits &z) { return final_proj.project(z); };
+        auto out = ofstream(argv[2], ios::binary | ios::trunc);
+        auto put_int = [&](int v) { out.write(reinterpret_cast<const char *>(&v), sizeof(v)); };
+        auto put_bits = [&](const Bits &v) {
+            out.write(reinterpret_cast<const char *>(v.data()), v.size() * sizeof(U));
+        };
+        put_int(n); put_int(dim); put_int(qdim); put_int(final_proj.c);
+        put_bits(goodv);
+        put_bits(out_coord(target_proj));
+        // The pinned G0 reader skips these two legacy action sections.
+        // Fill them with zero, not with alleged action matrices.
+        for (int k = 0; k < 3*dim; ++k) put_bits(Bits(words, 0));
+        for (int k = 0; k < 3*final_proj.c; ++k) put_bits(Bits(final_proj.cwords, 0));
+        for (int k = 0; k < qdim; ++k) {
+            Bits v(qwords, 0); flip(v, k);
+            put_bits(out_coord(proj.project(v)));
+        }
+        for (int k = 0; k < n; ++k) {
+            if (is_piv[k]) put_bits(out_coord(cp_proj[k]));
+            else put_bits(Bits(final_proj.cwords, 0));
+        }
+        out.flush();
+        if (!out) { cerr << "quotient write failed\n"; return 2; }
+        cout << "EXPORTED quotient rank " << final_proj.c << "\n";
+    }
     cout << "COMPLETE SURVIVES ab_rank=" << (n - dim) << " ce_rank=" << ce_rank()
          << " rows=" << total_rows << " elapsed=" << elapsed() << "s\n";
     return 0;

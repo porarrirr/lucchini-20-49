@@ -16,6 +16,14 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "crown-g0-portable-exact-replay": {
+      "title": "小さい指数120候補の実データを再生成して独立検査する",
+      "issue": 5,
+      "state": "experiment",
+      "evidence": "research/certificates/crown-g0-v1/README.md",
+      "depends_on": [],
+      "linked": []
     }
   }
 }

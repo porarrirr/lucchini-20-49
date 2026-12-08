@@ -542,5 +542,25 @@ int main(int argc, char **argv) {
     cout << "CHECK 5 (ALL " << rels.size() << " Q-presentation relators lie in S = {phi_k} across all 15360 coords): fail=" << rel_fail << "\n";
     // Also verify L3^4 != 1 and L3^8 == 1:
     cout << "CHECK 6 (L3^4 != 1 and L3^8 == 1): L3_4_nonzero=" << (!is_id(wpow_el(L[2], 4))) << " L3_8_id=" << is_id(wpow_el(L[2], 8)) << "\n";
+    if (norm_fail || f4_fail || znorm_fail || schreier_S_fail || rel_fail ||
+        is_id(wpow_el(L[2], 4)) || !is_id(wpow_el(L[2], 8))) return 2;
+    if (argc > 3) {
+        ofstream export_file(argv[3], ios::binary | ios::trunc);
+        export_file.write("CROWN38\0", 8);
+        auto put = [&](U x) {
+            for (int byte = 0; byte < 8; ++byte) export_file.put((x >> (8*byte)) & 255);
+        };
+        put(N); put(3); put(Zrem);
+        // Dense group vertex order as used by this file. Publish the
+        // map to the sparse (translation byte, complement byte) layout.
+        for (const auto &h : H) put(h[0]+4*h[1]+16*h[2]+64*h[3]);
+        for (const auto &h : gen) put(h);
+        for (int i = 0; i < 8; ++i) for (int j = 0; j < 8; ++j) put(coc_K[i][j]);
+        for (const auto &tab : sigma) for (U value : tab) put(value);
+        for (const auto &tab : phi_basis) for (U value : tab) put(value);
+        export_file.flush();
+        if (!export_file) { cerr << "wreath export failed\n"; return 2; }
+        cout << "EXPORTED wreath labels and basis with center width " << Zrem << "\n";
+    }
     return 0;
 }
