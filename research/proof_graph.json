@@ -16,6 +16,14 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "sl2-4-global-abelian-kernel-exclusion": {
+      "title": "SL2(F4) 冠積の可換2群核を全指数で排除",
+      "issue": 3,
+      "state": "candidate",
+      "evidence": "[誘導格子判定](research/strategies/sl2-4-global-induced-abelian-exclusion.md)",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
