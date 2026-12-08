@@ -16,6 +16,15 @@
       "module": "Lucchini.Research.Exponent",
       "depends_on": [],
       "linked": []
+    },
+    "crown-packed-mixed-row-soundness": {
+      "title": "4乗ノルムの混合条件をビット行検査から導く",
+      "issue": 3,
+      "state": "formal",
+      "declaration": "Lucchini.PackedBinaryRows.fourfold_mixed_of_check",
+      "module": "Lucchini.Research.PackedBinaryRows",
+      "depends_on": [],
+      "linked": []
     }
   }
 }
