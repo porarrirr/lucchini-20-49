@@ -1,0 +1,10 @@
+# Review the files that define the verification boundary and the final theorem.
+/.github/CODEOWNERS @porarrirr
+/.github/workflows/ @porarrirr
+/.github/actions/ @porarrirr
+/lean-toolchain @porarrirr
+/lakefile.* @porarrirr
+/lake-manifest.json @porarrirr
+/Lucchini/Target.lean @porarrirr
+/Lucchini/Result.lean @porarrirr
+/scripts/ @porarrirr

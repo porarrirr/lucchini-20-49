@@ -22,7 +22,7 @@ python3 scripts/verify.py
 - `Lucchini.Result.proof : Kourovka.«20.49».kourovka_20_49`
 - `Lucchini.Result.refutation : ¬ Kourovka.«20.49».kourovka_20_49`
 
-最終結果の確認には、クリーンなチェックアウトで依存キャッシュを取得した後に `python3 scripts/verify.py --require-result` を実行します。このフラグは最終定理の提出前には失敗します。通常のCIは研究途中でも実行でき、未解決の場合は `Kourovka 20.49: open` と出力します。
+最終結果の確認には、クリーンなチェックアウトで依存キャッシュを取得した後に `python3 scripts/verify.py --require-result` を実行します。最終定理がある場合は、依存を含めて空のカーネル環境から再検証します。このフラグは最終定理の提出前には失敗します。通常のCIは研究途中でも実行でき、未解決の場合は `Kourovka 20.49: open` と出力します。
 
 ## 研究に参加する
 
@@ -32,9 +32,12 @@ python3 scripts/verify.py
 
 [STATUS.md](STATUS.md) が研究の入口です。証明義務、選定経路で未確認の依存関係、経路外の候補を [証明グラフ](research/proof_graph.json) から生成します。グラフを変更したら `python3 scripts/generate_status.py` を実行します。CIは登録されたLean定理の出所と、接続済みと記録した定理間の参照を検証します。
 
-PRと `main` ではプロジェクトのビルド成果物を持ち越さずに検証します。毎週月曜の定期実行と手動実行では、各モジュールを既にビルド済みの依存の上で個別に再コンパイルし、実時間、ピークRSS、直接・推移的なインポート数をActionsサマリーに出します。同じ計測をローカルで実行できます。大きな変更の試行時は `benchmark.py` の引数で対象モジュールを絞れます。
+PRと `main` ではプロジェクトのビルド成果物を持ち越さずに検証します。PRでは重複を除いた直接・推移的なインポート数をActionsサマリーに出します。毎週月曜の定期実行と手動実行では、これらに加えてコンパイル時間とピークRSSを計測します。
+
+ローカルでは以下のコマンドで指定モジュールだけを計測できます。Lakeが現在の依存とコンパイル設定を準備し、同じ試行で得た成果物から依存数を集計します。計測時間はLeanプロセスの実時間です。モジュール指定を省くと全モジュールを対象にします。
 
 ```sh
-python3 scripts/verify.py --report .lake/imports.json
-python3 scripts/benchmark.py
+python3 scripts/benchmark.py Lucchini.Research.Exponent
 ```
+
+検証基盤と最終定理の変更には、承認者を指定する `CODEOWNERS` を設けています。保守PRを作成するときは、PR作成者と別の指定承認者がレビューできるようにしてください。

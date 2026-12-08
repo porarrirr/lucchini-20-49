@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lean-${{ github.ref }}
+  group: lean-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -36,7 +36,19 @@ jobs:
           auto-config: false
           use-github-cache: false
           use-mathlib-cache: true
+      - run: python3 -m unittest discover -s tests
       - run: python3 scripts/verify.py --report .lake/imports.json
+      - name: Publish PR import counts
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo '### Lean module imports'
+            echo
+            echo '| Module | Direct imports | Transitive imports |'
+            echo '| --- | ---: | ---: |'
+            jq -r 'to_entries[] | "| \(.key) | \(.value.direct_imports) | \(.value.transitive_imports) |"' .lake/imports.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Benchmark clean module compilation
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |

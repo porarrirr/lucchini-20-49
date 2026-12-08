@@ -12,7 +12,7 @@
 
 | 証明義務 | 根拠の段階 | Lean宣言・証拠 | 依存先 |
 | --- | --- | --- | --- |
-| 任意の有限群に同じ指数を持つ2生成部分群が存在するか [#1](https://github.com/porarrirr/lucchini-20-49/issues/1) (`target`) | 未解決 | — | — |
+| 任意の有限群に同じ指数を持つ2生成部分群が存在するか (`target`) [#1](https://github.com/porarrirr/lucchini-20-49/issues/1) | 未解決 | — | — |
 
 ## 経路外の成果・候補
 
@@ -20,4 +20,6 @@
 | --- | --- | --- | --- |
 | 部分群の指数は全体の指数を割り切る (`subgroup-exponent-divides`) | 形式検証済み | `Lucchini.exponent_subgroup_dvd` | — |
 
-形式検証済みの宣言と接続済みのエッジはCIで照合します。IssueやPRの件数は進捗に含めません。
+形式検証済みの宣言と参照確認済みのエッジはCIで照合します。接続済みは、依存義務がすべて解消され、選定経路上のすべての利用先から参照を確認した状態です。
+
+[探索候補](research/strategies/) · [失敗・反証の記録](research/failures/)

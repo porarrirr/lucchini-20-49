@@ -1,0 +1,20 @@
+private def importsOf (env : Environment) (name : Name) : Array Name :=
+  match env.getModuleIdx? name with
+  | some index => env.header.moduleData[index]!.imports.map (·.module)
+  | none => #[]
+
+private def transitiveImports (env : Environment) (name : Name) : NameSet := Id.run do
+  let mut pending := importsOf env name
+  let mut seen : NameSet := {}
+  while let some next := pending.back? do
+    pending := pending.pop
+    unless seen.contains next do
+      seen := seen.insert next
+      pending := pending ++ importsOf env next
+  return seen
+
+private def reportImports (modules : List Name) : CommandElabM Unit := do
+  let env ← getEnv
+  for name in modules do
+    let direct := (importsOf env name).foldl (init := ({} : NameSet)) (·.insert ·)
+    logInfo m!"RESEARCH_IMPORTS {name} {direct.size} {(transitiveImports env name).size}"
