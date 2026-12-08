@@ -185,20 +185,152 @@ against enumeration of the full tuple subgroup on a tiny quotient.
 Both outcomes and deliberate invalid positive/negative certificates
 were exercised. Reconstructed the #96 crown with 30,721 original
 Schreier generators and 3,916 forbidden elements. These are
-regressions, not a full-crown certificate replay.
+regressions; the separate actual-crown replay is described below.
 The dense bilinear implementation and all-fiber traversal are
 intentionally simple; large instances need bit-packing and/or
 validated shortcuts. No full-crown runtime measurement is claimed.
 
-#93's updated PR contains a concrete exponent-120 candidate and
-portable separator/frame data, rather than a mere restricted
-survivor. Its marking differs from #96 (translation first and
-BFS-numbered vertices), so a direct label-file reuse is invalid.
-A separate marking adapter is needed before replaying that file.
-The first unresolved computation is a complete independent
-all-fiber check (or a proof-carrying faster equivalent) of the
-actual #93 separator, and then the #18 crown obstruction in Lean.
-Do not claim a final refutation from these regressions.
+## Independent complete replay of #93's exponent-120 witness
+
+The pinned #93 data are from commit
+`afc05a679facc943f224a23921c60b7a416f6ddb`, paths
+`research/certificates/crown-exp120-v1/sample.dual.gz` and
+`research/certificates/crown-exp120-v1/frame.jsonl.gz`.
+The #93 marking puts the translation first, followed by the order-three
+and order-five generators; vertices are BFS-numbered. The adapter
+rebuilds this marking directly and reconstructs all 30,721 original
+Schreier generators. It does not reuse #93's search or verifier, pivot
+matrix, or orbit file. The separator and the frame are certificate
+inputs, not trusted conclusions.
+
+### Why the accelerated check covers the original group
+
+Let A=R_4/Phi(R_4) be the full binary parity space of the relatively
+free class-two exponent-four group R_4, and P:A->U be the map read from
+the original generator labels. Find one actual Schreier generator
+r_i for every coordinate vector e_i in U; this also proves P onto.
+For each marked generator g evaluate conjugation of *every* original
+Schreier generator at its actual translated Cayley path, and compare
+its parity to the product of the r_i images selected by its P parity.
+This proves P composed with conjugation by g factors through P.
+The resulting map on U is invertible, since conjugation and P are
+surjective. Thus ker P is F-invariant.
+
+In R_4, the central elementary abelian subgroup Phi(R_4) has basis
+the squares and commutators of the original free generators. Its
+square/commutator map is the universal quadratic map Gamma(A).
+Quotient by J=ker(Gamma(A)->Gamma(U)), which is F-invariant by the
+equivariance just checked. Every translated separator factors through
+J: its square and commutator values factor through its parity M_h P.
+In this quotient the preimage Z of zero P is elementary abelian and
+central, since a commutator or square involving a zero-P element has
+zero projected polar form or square. A basis of Z is given by
+  * r_j sigma(P(r_j))^-1 for all nonchosen original generators r_j,
+    where sigma is the fixed ascending word of the chosen r_i;
+  * the chosen r_i squared, and their pairwise commutators.
+The first family projects to a basis of ker P in A and the second to
+the square/commutator basis of Gamma(U). This argument is just the
+free class-two normal form with a parity basis extending the kernel;
+it does not assume that a search-generated rank is exact.
+
+For any Q vertex h, walking an R word from h gives the value of its
+conjugation by the actual tree word to h in the original map: both
+tree legs at the root have zero labels. The scalar values on the
+displayed Z basis are therefore a linear character on Z. The code
+calculates the values by translated original-generator images,
+using their scalar differences from sigma, squares, and polar
+pairings; it checks the parity comparison at every visited vertex.
+Conjugation acts linearly on Z, and inner action by R is trivial
+there, so right-multiplication of h by the three marked generators
+gives the action on these characters. Starting at 1, enqueue the
+three successors of each linearly independent character. Once the
+queue is exhausted, the span is invariant and contains the entire
+Q orbit. This is a proof of orbit coverage, not just a rank guess.
+
+Let N be the intersection of the kernels of all translated
+separator homomorphisms on R_4. It is F-normal. Its membership is
+equivalent to zero P and vanishing on the independently computed
+basis of characters. The 30,548 frame words are checked to be
+genuine forbidden fourth powers, of independent full original
+parities and in N. Their parities span ker P, since n-d=30,548.
+Together with the 173 chosen Schreier generators they span the
+Frattini quotient of the finite 2-group R_4, hence generate it.
+Thus the chosen generators alone generate R_4/N.
+
+For each forbidden Q conjugacy class representative q (other than
+identity, which is automatic by exponent four), and each orbit
+basis vertex h, form the actual tuple of path images at
+h,hq,...,hq^(k-1). The polynomial P(h_tuple) from the previous
+section applies with exponent 4/k. Check the constant and the 173
+chosen generators in every translated map. For k=2 the scalar
+defect is the polar pairing of the sums of their two parity
+components. For k=4 the constant and single checks imply zero
+total parity. Writing a_i,b_i for the four tuple parities, the
+mixed defect is then sum_(i<j) polar(a_j,b_i): expand the bilinear
+collection defect, use sum_i a_i=sum_i b_i=0, and cancel in F2.
+The packed verifier checks every ordered pair by 32-bit dot
+products; it also walks a separate literal fourth-power word for
+four pairs per (q,h). The defect is bilinear, so the checks on
+generators imply all tuple products, not just the sampled words.
+
+Since N is F-normal, replacing a kernel word by a word in the
+chosen generators modulo N does not change its fourth power
+after adjoining the same t_q modulo N. The forbidden set is
+conjugacy invariant and the verifier enumerates the Q conjugacy
+classes itself. The tests prove that all forbidden fourth powers
+are in N, whereas the original separator sends x^4 to (0,1).
+In particular x^4 is not in D1. The index [R_4:N] is finite:
+parity dimension 173 and at most 66 scalar character bits. This
+is the required separating group homomorphism from the original
+Schreier kernel, not merely nonmembership in a compressed
+necessary relation space.
+
+### Actual execution results (V8, exact pinned inputs)
+
+* Original target: (0,1); 3,916 forbidden representative-word
+  fourth powers checked directly at the root.
+* Original frame: 30,548 genuine words; full original parity
+  rank 30,548.
+* Separate all-original-generator tests for BFS vertices q=21
+  (order two) and q=34 (order four): each 30,721 single checks
+  and 29,929 bilinear checks, projected tuple rank 173.
+* Complete independent orbit: 141 vertices processed, 66
+  independent characters, 2,016,168 translated frame checks.
+  The 26,836 distinct original projected parities are cached.
+* All 21 nonidentity forbidden Q conjugacy classes: 1,386
+  constant checks, 239,778 single checks, 41,481,594 ordered
+  pair checks, 5,544 literal free-word pair checks. All passed.
+  The tested BFS representatives are
+  21,34,36,41,259,271,276,510,524,536,543,551,576,580,594,
+  604,1137,1202,1353,9629,9674.
+
+Execution was split into orbit batches of 10,25,30,30,30,16
+vertices and representative batches of 5,5,5,6 due to the
+single-invocation timeout. Each orbit batch used the checkpoint
+written by the preceding successful invocation; the final
+complete orbit output was recorded in commit
+`b8e16a534253d0e36a12ed9066adc2c5aaf66bf3`.
+The pair batches covered disjoint consecutive ranges 0--4,
+5--9, 10--14, 15--20. The ordinary command below does **not**
+trust any checkpoint: it recomputes the full orbit and all
+pairs from the two certificate inputs.
+
+    git fetch origin pull/93/head
+    git show afc05a679facc943f224a23921c60b7a416f6ddb:research/certificates/crown-exp120-v1/sample.dual.gz > /tmp/agent03-sample.dual.gz
+    git show afc05a679facc943f224a23921c60b7a416f6ddb:research/certificates/crown-exp120-v1/frame.jsonl.gz > /tmp/agent03-frame.jsonl.gz
+    node Lucchini/Research/agent03_crown93_adapter.js /tmp/agent03-sample.dual.gz /tmp/agent03-frame.jsonl.gz 21 34
+    node Lucchini/Research/agent03_crown93_core.js /tmp/agent03-sample.dual.gz /tmp/agent03-frame.jsonl.gz
+
+The full nonmembership computation for #93's exponent-120
+candidate is independently reproduced. The direct all-3,916-
+fiber traversal need not be completed because the proved
+normal-core criterion covers every fiber. No exponent-240
+candidate is claimed from this experiment. This is a complete
+computational certificate replay with the mathematical bridge
+above, not a Lean-kernel proof of the counterexample. The
+remaining obligation is formalization of this bridge and
+integration with the crown obstruction (#18 / #93), including
+the exact target statement and exponent.
 
 The accompanying Lean file is a candidate for the generic
 original-relator membership and group/linear separation lemmas.
