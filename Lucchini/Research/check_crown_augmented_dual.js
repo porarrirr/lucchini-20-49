@@ -1,11 +1,11 @@
 /* Independent exact dual certificate replay for #96 / #93.
  * All arithmetic is binary, using unsigned 32-bit words. No external packages.
- * Node: node this-file.js sample.dual.gz frame.jsonl.gz
+ * Node: node this-file.js sample.dual.gz
  * The exported function accepts the uncompressed strings, so the same
  * implementation can also run in a restricted JavaScript environment.
  */
 "use strict";
-function verify(dualText, frameText, report=console.log, mode="all", suppliedOrbit=null) {
+function verify(dualText, frameText, report=console.log, mode="signature-all", suppliedOrbit=null) {
   const check=(v,msg)=>{if(!v)throw Error(msg)};
   const t0=Date.now(), say=(s)=>report(s+" ("+((Date.now()-t0)/1000).toFixed(2)+" s)");
   const det=(w)=>fm(w&3,w>>>6)^fm(w>>>2&3,w>>>4&3);
@@ -63,6 +63,28 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
   }
   check(bad2===315&&bad4===3600&&reps.length===21,"forbidden coverage");
   say("CROWN: "+bad2+" forbidden involutions, "+bad4+" forbidden order-four elements; "+reps.length+" classes");
+  // No appeal to a subgroup classification for the odd-prime obstruction.
+  const id=e>>>8,hmul=(a,b)=>hm[a*60+b],horder=a=>{let u=a,k=1;while(u!==id){u=hmul(u,a);k++;check(k<=60,"bad H order")}return k};
+  const h3=[],h5=[];
+  for(let i=0;i<60;i++){const o=horder(i);if(o===3)h3.push(i);if(o===5)h5.push(i)}
+  let oddPairs=0;
+  for(const a of h3)for(const b of h5){const got=new Uint8Array(60),todo=[id];got[id]=1;
+    for(let i=0;i<todo.length;i++)for(const g of [a,b]){const y=hmul(todo[i],g);if(!got[y]){got[y]=1;todo.push(y)}}
+    check(todo.length===60,"proper subgroup with both odd primes");oddPairs++;
+  }
+  const sq4=x=>fm(x,x),coc=h=>{const a=H[h];return sq4(fm(a&3,a>>>2&3))|(sq4(fm(a>>>4&3,a>>>6))<<2)};
+  let cocChecks=0;
+  for(let h=0;h<60;h++)for(let k=0;k<60;k++){
+    check(coc(hmul(h,k))===(coc(h)^act[h*256+coc(k)]),"cocycle identity");cocChecks++;
+  }
+  let noninner=true;
+  for(let v=0;v<16;v++)if(H.every((_,h)=>coc(h)===(v^act[h*256+v])))noninner=false;
+  check(noninner,"cocycle is inner");
+  const orbitV=new Set(H.map((_,h)=>act[h*256+1]));
+  check(orbitV.size===15&&!orbitV.has(0),"natural module not transitive");
+  const fixed=[];for(let v=0;v<16;v++)if(H.every((_,h)=>act[h*256+1]!==1||act[h*256+v]===v))fixed.push(v);
+  check(fixed.length===4&&fixed.every(v=>v<4),"stabilizer fixed space");
+  say("CROWN OBSTRUCTION: "+oddPairs+" odd-order pairs, "+cocChecks+" cocycle identities; noninner and natural-module checks pass");
 
   const lines=dualText.trim().split(/\r?\n/),head=lines[0].trim().split(/\s+/),d=Number(head[1]),W=Math.ceil(d/32),S=2*W+2,Z=2*W,J=Z+1;
   check(head[0]==="crown-central-dual-v1"&&d===173&&Number(head[2])===n&&lines.length===n+d+2,"dual format");
@@ -321,8 +343,8 @@ function verify(dualText, frameText, report=console.log, mode="all", suppliedOrb
 if(typeof module!=="undefined")module.exports=verify;
 if(typeof require!=="undefined"&&require.main===module){
   const fs=require("node:fs"),zlib=require("node:zlib");
-  const [dual,frame]=process.argv.slice(2);
-  if(!dual||!frame)throw Error("usage: node checker.js sample.dual.gz frame.jsonl.gz");
+  const [dual]=process.argv.slice(2);
+  if(!dual)throw Error("usage: node checker.js sample.dual.gz");
   const read=p=>zlib.gunzipSync(fs.readFileSync(p)).toString("utf8");
-  verify(read(dual),read(frame));
+  verify(read(dual),"");
 }
