@@ -45,3 +45,20 @@ q=lambda x: ((x&1)*((x>>1)&1)+((x>>2)&1)*((x>>3)&1)+((x>>4)&1))%2
 shears=[f for f in range(16) if all(q(v)==q(v^(((f&v).bit_count()%2)<<4)) for v in range(32))]
 assert shears==[0]
 print('PASS: 128-element nonsplit example, 32-element transferred group, 720 symplectic bases, 16 radical shears')
+
+
+# Mixed good witness above (1,1): D8 x (C4^2 semidirect swap C2).
+def mm(g,h):
+    r,s,a,b,t=g; R,S,A,B,T=h
+    if t: A,B=B,A
+    return ((r+(-1)**s*R)%4,(s+S)%2,(a+A)%4,(b+B)%4,(t+T)%2)
+MG=list(product(range(4),range(2),range(4),range(4),range(2)))
+m1=(0,0,0,0,0)
+mp=lambda g:((g[2]+g[3])%2,g[4])
+MK=[g for g in MG if mp(g)==(0,0)]
+MC=[g for g in MG if g[4]==0 and all(mm(g,k)==mm(k,g) for k in MK)]
+assert len(MG)==256 and len(MK)==64 and len(MC)==32
+assert all((pow_(g,4,mm,m1)!=m1)==(mp(g)==(1,1)) for g in MG)
+ML=[(r,0,a,b,t) for r,a,b,t in product((0,2),range(4),range(4),range(2))]
+assert len(ML)==64 and sum(pow_(g,4,mm,m1)!=m1 for g in ML)==16
+print('PASS: 256-element mixed-witness example; 64-element abelian-kernel transfer')
