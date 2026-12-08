@@ -1,0 +1,7 @@
+# Sylow-only selective-power exclusion fails
+
+Refs #3, #1, #19. Exact scoped auxiliary claim: in every abelian exponent-dividing-four kernel extension of the full Sylow 2 subgroup S=(F4^2)^2 semidirect U(F4) of the SL2(4) crown, requiring all lifts of BAD elements to have order <=4 forces every good lift to have order <=4. BAD means a nontrivial H-component or dependent base columns (including the identity image). This claim is false.
+
+Use the universal free rank-six cover described by the local transfer script. The relation module modulo 4 has rank 5121. Killing every BAD fourth power gives C4^6 x C2^351, and the distinguished z^4 is nonzero. Hence the finite universal extension contains a good element of order 8 and every BAD lift has order <=4. This is NOT a counterexample to Kourovka 20.49: S is a proper local subgroup, not the full crown.
+
+Reproduction (Python 3.13.5): python3 Lucchini/Research/crown_cyclic_transfer_local.py --mode full. All 483 cyclic subgroups and 776163 fundamental-cycle rows processed, 22.82s, output C4=6 C2=351 survives=True. Independent PRs #35/#38/#41/#43/#45 reported the same local quotient. The mathematical transfer proof and the exact quotient algorithm are in research/strategies/crown-odd-averaging-subfield-reduction.md. Global free-cover computation in that note kills the target, so fusion across Sylow subgroups cannot be omitted. Lean not run; independent review pending.
