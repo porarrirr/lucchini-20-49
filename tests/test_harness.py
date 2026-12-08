@@ -1,11 +1,13 @@
+import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from generate_status import render
-from verify import FORBIDDEN, strip_comments
+from verify import FORBIDDEN, replay_modules, strip_comments
 
 
 def obligation(title, state="open", depends_on=(), linked=(), **fields):
@@ -65,3 +67,21 @@ class SourceGuardTest(unittest.TestCase):
         match = FORBIDDEN.search(cleaned)
         self.assertEqual(match[0], "sorry")
         self.assertEqual(cleaned.count("\n", 0, match.start()), 2)
+
+
+class ReplayTest(unittest.TestCase):
+    @patch("verify.run")
+    def test_kernel_replay_uses_each_module_not_a_shared_prefix(self, run):
+        env = {"LEAN_NUM_THREADS": "2"}
+        replay_modules(["Lucchini.Target", "Lucchini.Research.Exponent"], env)
+        self.assertEqual(run.call_args_list, [
+            call("lake", "env", "leanchecker", "--verbose", "Lucchini.Target", env=env),
+            call("lake", "env", "leanchecker", "--verbose", "Lucchini.Research.Exponent", env=env),
+        ])
+
+    @patch("verify.run")
+    def test_kernel_replay_does_not_ignore_a_failure(self, run):
+        run.side_effect = subprocess.CalledProcessError(139, "leanchecker")
+        with self.assertRaises(subprocess.CalledProcessError):
+            replay_modules(["Lucchini.Target", "Lucchini.Research.Exponent"], {})
+        self.assertEqual(run.call_count, 1)
