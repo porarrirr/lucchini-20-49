@@ -1,10 +1,12 @@
-# Lucchini’s finite-group conjecture in Lean 4
+# A Lean 4 refutation of Kourovka Notebook Problem 20.49
 
 [![Lean verification](https://github.com/porarrirr/lucchini-20-49/actions/workflows/lean.yml/badge.svg)](https://github.com/porarrirr/lucchini-20-49/actions/workflows/lean.yml)
 
-Kourovka Notebook 20.49 の問いは、任意の有限群に、その群と同じ指数を持つ2生成部分群が存在するかどうかです。[研究の親Issue](https://github.com/porarrirr/lucchini-20-49/issues/1)
+**Kourovka Notebook 20.49 への答えは「いいえ」です。** この証明は、指数120の有限群で、どの2元が生成する部分群も指数120を持たない反例を構成します。ここでの指数は、群の要素の位数の最小公倍数です。[元の問題](https://arxiv.org/html/1401.0300v51#S20) · [研究の親Issue](https://github.com/porarrirr/lucchini-20-49/issues/1)
 
 [Lucchini/Target.lean](Lucchini/Target.lean) は [Formal Conjectures の固定リビジョン](https://github.com/google-deepmind/formal-conjectures/blob/599cfdfc8758de33186b134b3da34563305b7e9c/FormalConjectures/Kourovka/20_49.lean) の主定理文をそのまま収録しています。名前空間と名前を保ち、証明ボディが必要にならないよう `Prop` として定義しています。
+
+最終定理は [Lucchini/Result.lean](Lucchini/Result.lean) の `Lucchini.Result.refutation : ¬ Kourovka.«20.49».kourovka_20_49` です。[反例証明書と構成の説明](research/certificates/crown-g0-v1/README.md)に再現手順があります。Lean が検証するのは反例の証明書であり、証明書を発見した探索の全過程ではありません。
 
 ## ビルドと検証
 
@@ -13,17 +15,16 @@ Kourovka Notebook 20.49 の問いは、任意の有限群に、その群と同�
 ```sh
 lake exe cache get
 python3 -m unittest discover -s tests
-python3 scripts/verify.py
+python3 scripts/verify.py --require-result
 ```
 
-スクリプトはソースを検査し、Lakeで全モジュールをビルドし、`leanchecker` で各モジュールを再検証します。宣言が依存する公理は `propext`、`Classical.choice`、`Quot.sound` のみ許可します。PRと `main` のCIも同じコマンドを実行します。
+スクリプトは全モジュールをビルドし、各モジュールと最終定理の依存を Lean カーネルで再検査します。最終定理が使う公理は `propext`、`Classical.choice`、`Quot.sound` のみです。
 
-完了時は `Lucchini/Result.lean` に次のどちらか一つを提出します。型はこの表記のとおりに指定してください。
+## 検証記録と配布
 
-- `Lucchini.Result.proof : Kourovka.«20.49».kourovka_20_49`
-- `Lucchini.Result.refutation : ¬ Kourovka.«20.49».kourovka_20_49`
-
-最終結果の確認には、クリーンなチェックアウトで依存キャッシュを取得した後に `python3 scripts/verify.py --require-result` を実行します。最終定理がある場合は、依存を含めて空のカーネル環境から再検証します。このフラグは最終定理の提出前には失敗します。通常のCIは研究途中でも実行でき、未解決の場合は `Kourovka 20.49: open` と出力します。
+- [本体の GitHub Actions 監査](https://github.com/porarrirr/lucchini-20-49/actions/runs/48106941890)では、反証 PR のコミット `a90b0fd` の Lean ビルドとカーネル再検査が通過しました。
+- [Palomar 用スナップショット `c8c7ea0`](https://github.com/porarrirr/lucchini-20-49/tree/c8c7ea03c15739670095221b712fd063f0a9aa13)では、Comparator が [Challenge](https://github.com/porarrirr/lucchini-20-49/blob/c8c7ea03c15739670095221b712fd063f0a9aa13/Challenge.lean) と [Solution](https://github.com/porarrirr/lucchini-20-49/blob/c8c7ea03c15739670095221b712fd063f0a9aa13/Solution.lean) を照合し、Lean・con-ron・NanoDa が通過しました。[公式事前検証](https://github.com/porarrirr/lucchini-20-49/actions/runs/48113982729)の結果であり、Palomar への登録や査読を意味しません。
+- [GitHub Releases](https://github.com/porarrirr/lucchini-20-49/releases) は、証明のソース、反例証明書、機械検証レポートと SHA-256 チェックサムの配布先です。レポートの `source.commit` は Palomar 用スナップショットの SHA です。
 
 ## 研究に参加する
 
