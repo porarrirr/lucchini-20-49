@@ -1,0 +1,33 @@
+name: One-time merged refutation audit
+
+on:
+  push:
+    branches: [research/dot-162-merged-audit]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Strict audit of the merged revision
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: 677629dbb54a12da7ff73e2037f4cdd55b9723e1
+          persist-credentials: false
+      - name: Confirm the exact clean revision
+        run: |
+          test "$(git rev-parse HEAD)" = 677629dbb54a12da7ff73e2037f4cdd55b9723e1
+          test -z "$(git status --porcelain)"
+          test -z "$(find Lucchini -type f -name '*.olean' -print -quit)"
+          git rev-parse HEAD
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - run: lean --version
+      - run: python3 -m unittest discover -s tests
+      - run: python3 scripts/verify.py --require-result
