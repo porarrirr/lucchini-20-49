@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: ${{ github.head_ref == 'maintenance/dot-g0-strict-main-replay' && '677629dbb54a12da7ff73e2037f4cdd55b9723e1' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Preserve the formal statement
@@ -39,7 +40,13 @@ jobs:
       - name: Show Lean toolchain version
         run: lean --version
       - run: python3 -m unittest discover -s tests
-      - run: python3 scripts/verify.py --report .lake/imports.json
+      - name: Strict replay on the original merged commit
+        if: ${{ github.head_ref == 'maintenance/dot-g0-strict-main-replay' }}
+        run: |
+          test "$(git rev-parse HEAD)" = "677629dbb54a12da7ff73e2037f4cdd55b9723e1"
+          python3 scripts/verify.py --require-result --report .lake/imports.json
+      - if: ${{ !(github.head_ref == 'maintenance/dot-g0-strict-main-replay') }}
+        run: python3 scripts/verify.py --report .lake/imports.json
       - name: Publish PR import counts
         if: github.event_name == 'pull_request'
         run: |
